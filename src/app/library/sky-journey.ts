@@ -98,6 +98,7 @@ export class SkyJourney {
   }
 
   private schedule(): void {
+    if (this.still) return;
     this.frame ||= requestAnimationFrame(() => {
       this.frame = 0;
       this.render();
@@ -110,10 +111,11 @@ export class SkyJourney {
     const progress = clamp((scrollY - this.host.offsetTop) / Math.max(1, travel));
 
     const target = this.aim * (1 - clamp(progress * 7));
+    const previousAngle = this.angle;
     this.angle += (target - this.angle) * 0.14;
     if (Math.abs(target - this.angle) < 0.05) this.angle = target;
     else this.schedule();
-    this.telescope().aim(this.angle);
+    if (this.angle !== previousAngle) this.telescope().aim(this.angle);
 
     if (progress === this.progress) return;
     this.progress = progress;
@@ -122,8 +124,10 @@ export class SkyJourney {
 
   private travel(progress: number): void {
     const { width, height, mascot } = this.size;
-    const style = this.stage().nativeElement.style;
+    const stage = this.stage().nativeElement;
+    const style = stage.style;
     const zoom = 1 + smooth(progress / 0.5) * 0.9;
+    stage.classList.toggle('is-covered', progress >= 0.62);
     style.setProperty('--part', smooth(progress / 0.55).toFixed(4));
     style.setProperty('--fade', clamp(1 - progress * 4).toFixed(3));
     style.setProperty('--zoom', zoom.toFixed(4));

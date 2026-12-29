@@ -17,7 +17,6 @@
     #0f1b46
   );
   transition: transform 1120ms cubic-bezier(0.62, 0, 0.24, 1);
-  will-change: transform;
 }
 
 .world.is-lower {
@@ -55,7 +54,6 @@
   height: auto;
   filter: var(--nuvem);
   animation: drift 40s ease-in-out infinite alternate;
-  will-change: transform;
 }
 
 .cloud-back {

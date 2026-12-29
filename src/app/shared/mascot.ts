@@ -10,6 +10,16 @@ import { Component, ElementRef, input, viewChild } from '@angular/core';
     '[class.is-shy]': 'shy()',
   },
   styles: `
+    .art {
+      position: relative;
+      top: -25%;
+      left: -25%;
+      width: 150%;
+      max-width: none;
+      height: 150%;
+      overflow: visible;
+    }
+
     .tube {
       transform-origin: 100px 112px;
     }
@@ -31,6 +41,10 @@ import { Component, ElementRef, input, viewChild } from '@angular/core';
     .eyes {
       transform-origin: 100px 42px;
       animation: blink 5.5s infinite;
+    }
+
+    :host-context(.is-covered) .eyes {
+      animation-play-state: paused;
     }
 
     :host(.is-shy) .eyes {
@@ -71,7 +85,7 @@ import { Component, ElementRef, input, viewChild } from '@angular/core';
     }
   `,
   template: `
-    <svg class="size-full overflow-visible" viewBox="0 0 200 200" aria-hidden="true">
+    <svg class="art" viewBox="-50 -50 300 300" aria-hidden="true">
       <g
         class="body"
         stroke="var(--traco)"

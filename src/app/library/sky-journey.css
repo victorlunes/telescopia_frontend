@@ -109,7 +109,10 @@
   max-width: none;
   height: auto;
   animation: drift 38s ease-in-out infinite alternate;
-  will-change: transform;
+}
+
+.is-covered :is(.cloud, .meteor) {
+  animation-play-state: paused;
 }
 
 .clouds-left .cloud {
