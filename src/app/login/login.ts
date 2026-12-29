@@ -14,9 +14,10 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { Appearance, Theme } from '../shared/appearance';
-import { Auth, Goal, Sex, TEST_CODE } from '../shared/auth';
+import { Auth, Goal, TEST_CODE } from '../shared/auth';
 import { emailProblem } from '../shared/email';
 import { Mascot } from '../shared/mascot';
+import { MotionToggle } from '../shared/motion-toggle';
 import { PASSWORD_RULES, isStrong } from '../shared/password';
 import { ThemeToggle } from '../shared/theme-toggle';
 import { ActionButton, Phase } from './action-button';
@@ -24,7 +25,7 @@ import { Backdrop } from './backdrop';
 import { TextField } from './text-field';
 
 type Mode = 'entrar' | 'criar';
-type Step = Mode | 'esqueci' | 'codigo' | 'nova-senha' | 'sexo' | 'objetivo' | 'assuntos' | 'tema';
+type Step = Mode | 'esqueci' | 'codigo' | 'nova-senha' | 'objetivo' | 'assuntos' | 'tema';
 type Field = 'nome' | 'email' | 'senha' | 'codigo' | 'geral';
 
 const CODE_LENGTH = 6;
@@ -32,7 +33,7 @@ const RESEND_SECONDS = 30;
 const DONE_MS = 700;
 const LEAVE_MS = 470;
 const ARRIVE_MS = 650;
-const SIGN_UP: Step[] = ['criar', 'codigo', 'sexo', 'objetivo', 'assuntos', 'tema'];
+const SIGN_UP: Step[] = ['criar', 'codigo', 'objetivo', 'assuntos', 'tema'];
 
 const ACTIONS: Record<Step, string> = {
   entrar: 'Entrar',
@@ -40,7 +41,6 @@ const ACTIONS: Record<Step, string> = {
   esqueci: 'Receber código',
   codigo: 'Confirmar',
   'nova-senha': 'Salvar e entrar',
-  sexo: 'Continuar',
   objetivo: 'Continuar',
   assuntos: 'Continuar',
   tema: 'Começar a estudar',
@@ -52,7 +52,6 @@ const FIRST_FIELD: Record<Step, string> = {
   esqueci: 'email',
   codigo: 'codigo',
   'nova-senha': 'senha',
-  sexo: 'login-heading',
   objetivo: 'login-heading',
   assuntos: 'login-heading',
   tema: 'login-heading',
@@ -60,7 +59,7 @@ const FIRST_FIELD: Record<Step, string> = {
 
 @Component({
   selector: 'app-login',
-  imports: [ActionButton, Backdrop, Mascot, NgTemplateOutlet, TextField, ThemeToggle],
+  imports: [ActionButton, Backdrop, Mascot, MotionToggle, NgTemplateOutlet, TextField, ThemeToggle],
   host: { class: 'block' },
   templateUrl: './login.html',
   styleUrl: './login.css',
@@ -77,12 +76,6 @@ export class Login {
 
   protected readonly testCode = TEST_CODE;
   protected readonly cells = Array.from({ length: CODE_LENGTH }, (_, index) => index);
-  protected readonly sexes: { id: Sex; label: string }[] = [
-    { id: 'feminino', label: 'Feminino' },
-    { id: 'masculino', label: 'Masculino' },
-    { id: 'outro', label: 'Outro' },
-    { id: 'nao-informado', label: 'Prefiro não dizer' },
-  ];
   protected readonly goals: { id: Goal; label: string }[] = [
     { id: 'prova', label: 'Passar em uma prova ou concurso' },
     { id: 'faculdade', label: 'Ir bem na escola ou na faculdade' },
@@ -114,7 +107,6 @@ export class Login {
   protected readonly password = signal('');
   protected readonly remember = signal(true);
   protected readonly code = signal('');
-  protected readonly sex = signal<Sex | null>(null);
   protected readonly goal = signal<Goal | null>(null);
   protected readonly subjects = signal<string[]>([]);
   protected readonly otherSubject = signal('');
@@ -148,7 +140,7 @@ export class Login {
   constructor() {
     // An account that left before answering the questions continues from them.
     if (this.auth.user()) {
-      this.step.set('sexo');
+      this.step.set('objetivo');
       this.lower.set(true);
     }
     // The telescope follows what is being typed.
@@ -188,10 +180,6 @@ export class Login {
         return void this.confirmCode();
       case 'nova-senha':
         return void this.resetPassword();
-      case 'sexo':
-        if (this.sex()) this.goTo('objetivo');
-        else this.reject({ geral: 'Escolha uma das opções' });
-        return;
       case 'objetivo':
         if (this.goal()) this.goTo('assuntos');
         else this.reject({ geral: 'Escolha uma opção ou pule esta pergunta' });
@@ -337,7 +325,7 @@ export class Login {
       this.reject({ codigo: 'Esse código não confere. Tente de novo' });
       return;
     }
-    if (await this.celebrate()) this.goTo(this.recovering() ? 'nova-senha' : 'sexo');
+    if (await this.celebrate()) this.goTo(this.recovering() ? 'nova-senha' : 'objetivo');
   }
 
   private async resetPassword(): Promise<void> {
@@ -346,7 +334,7 @@ export class Login {
   }
 
   private async finish(): Promise<void> {
-    const profile = { sex: this.sex(), goal: this.goal(), subjects: this.subjects() };
+    const profile = { goal: this.goal(), subjects: this.subjects() };
     if (await this.attempt(this.auth.saveProfile(profile))) await this.proceed();
   }
 
@@ -354,7 +342,7 @@ export class Login {
   private async proceed(): Promise<void> {
     if (!(await this.celebrate())) return;
     if (this.auth.ready()) this.enter();
-    else this.goTo('sexo');
+    else this.goTo('objetivo');
   }
 
   /** Runs a request with the loading state. Undefined when it failed or the page was left. */

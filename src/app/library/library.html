@@ -10,6 +10,7 @@
         Como usar
       </button>
       <div class="flex items-center gap-1 text-sm font-semibold text-tinta-ceu">
+        <app-motion-toggle />
         <app-theme-toggle />
         <div class="relative">
           <button
@@ -19,7 +20,7 @@
             [attr.aria-expanded]="menuId() === 'conta'"
             (click)="toggleMenu($event, 'conta')"
           >
-            <span class="max-w-[30vw] truncate">{{ name() }}</span>
+            <span class="max-w-[30vw] truncate max-sm:hidden">{{ name() }}</span>
             <span
               class="grid size-10 place-items-center rounded-full bg-creme font-poster text-lg text-noite uppercase"
               aria-hidden="true"
@@ -53,14 +54,12 @@
         <svg viewBox="0 0 20 20" class="icon" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
         Novo canvas
       </button>
-      @if (featured()) {
-        <button class="pill h-13 bg-noite px-6 text-creme" type="button" (click)="journey.enter()">
-          Ver meu canvas
-          <svg viewBox="0 0 20 20" class="icon" aria-hidden="true">
-            <path d="M10 4v12M5 11l5 5 5-5" />
-          </svg>
-        </button>
-      }
+      <button class="pill h-13 bg-noite px-6 text-creme" type="button" (click)="journey.enter()">
+        {{ featured() ? 'Ver meu canvas' : 'Role para começar' }}
+        <svg viewBox="0 0 20 20" class="icon" aria-hidden="true">
+          <path d="M10 4v12M5 11l5 5 5-5" />
+        </svg>
+      </button>
     </div>
   </div>
 

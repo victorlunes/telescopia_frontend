@@ -9,12 +9,14 @@ import {
   input,
   signal,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { CanvasStore } from '../shared/canvas-store';
 import { Guide, GuideStep } from '../shared/guide';
 import { COLOR_NAMES, NOTE_COLORS, NOTE_WIDTH, StudyNote, matches } from '../shared/models';
+import { linkLine } from '../shared/link-line';
 import { ThemeToggle } from '../shared/theme-toggle';
 import { Camera, View, clampZoom } from './camera';
 import { Writer } from './writer';
@@ -35,6 +37,10 @@ interface Linking extends Point {
 const GAP = 56;
 const STAR_TILE = 480;
 const CLICK_SLACK = 5;
+const DEFAULT_HEIGHT = 220;
+const TOOLS = { width: 272, height: 52, gap: 8 };
+/** Beyond this the touch area of a card would cover the next one. */
+const MAX_UNZOOM = 2.2;
 
 @Component({
   selector: 'app-editor',
@@ -53,6 +59,11 @@ export class Editor {
   private readonly world = viewChild<ElementRef<HTMLElement>>('world');
   private readonly stars = viewChild<ElementRef<HTMLElement>>('stars');
   private readonly search = viewChild<ElementRef<HTMLInputElement>>('search');
+
+  private readonly cards = viewChildren<ElementRef<HTMLElement>>('card');
+  /** Real heights of the cards, which depend on their text. */
+  private readonly heights = signal<ReadonlyMap<string, number>>(new Map());
+  private openTools: HTMLElement | null = null;
 
   protected readonly colors = NOTE_COLORS;
   protected readonly colorNames = COLOR_NAMES;
@@ -88,7 +99,7 @@ export class Editor {
     },
     {
       title: 'Entre no cartão para escrever',
-      text: 'Clique em um cartão e a escrita ocupa a tela inteira, sem limite de tamanho. Lá você usa negrito, itálico, listas e blocos de código. Para mudar o cartão de lugar, arraste.',
+      text: 'Clique em um cartão e a escrita ocupa a tela inteira, sem limite de tamanho. Lá você usa negrito, itálico, listas e blocos de código. Para mudar o cartão de lugar, arraste. O botão ⋯ troca a cor ou exclui.',
       target: 'cartao',
     },
     {
@@ -119,11 +130,17 @@ export class Editor {
   protected readonly lines = computed(() => {
     const canvas = this.canvas();
     if (!canvas) return [];
-    const pins = new Map(canvas.notes.map((note) => [note.id, this.pin(this.place(note))]));
+    const heights = this.heights();
+    const cards = new Map(
+      canvas.notes.map((note) => {
+        const { x, y } = this.place(note);
+        return [note.id, { x, y, height: heights.get(note.id) ?? DEFAULT_HEIGHT }];
+      }),
+    );
     return canvas.links.flatMap((link) => {
-      const a = pins.get(link.from);
-      const b = pins.get(link.to);
-      return a && b ? [{ link, a, b, middle: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } }] : [];
+      const from = cards.get(link.from);
+      const to = cards.get(link.to);
+      return from && to ? [{ link, ...linkLine(from, to) }] : [];
     });
   });
 
@@ -136,12 +153,18 @@ export class Editor {
   constructor() {
     const title = inject(Title);
     effect(() => title.setTitle(`${this.canvas()?.title ?? 'Canvas não encontrado'} · Telescopia`));
+    const observer = new ResizeObserver(() => this.measureCards());
+    effect(() => {
+      observer.disconnect();
+      for (const { nativeElement } of this.cards()) observer.observe(nativeElement);
+    });
     afterNextRender(() => {
       const view = this.openingView();
       if (view) this.camera.jump(view);
     });
     inject(DestroyRef).onDestroy(() => {
       this.release();
+      observer.disconnect();
       this.camera.destroy();
       clearTimeout(this.settleTimer);
     });
@@ -211,13 +234,27 @@ export class Editor {
 
   protected pressNote(event: PointerEvent, note: StudyNote): void {
     this.moved = false;
-    if (event.button !== 0 || (event.target as Element).closest('.star, .note-tools')) return;
+    if (event.button !== 0) return;
     this.camera.stop();
+    if ((event.target as Element).closest('.star, .more, .note-tools')) return;
     const point = this.toWorld(event.clientX, event.clientY);
     this.pressed = { x: event.clientX, y: event.clientY };
     this.dragOffset = { x: point.x - note.x, y: point.y - note.y };
     this.dragging.set({ id: note.id, x: note.x, y: note.y });
     this.track();
+  }
+
+  /** Below the card, or above it when there is no room, always inside the screen. */
+  protected placeTools(tools: HTMLElement): void {
+    this.openTools = tools;
+    const card = tools.closest('[data-note]')?.getBoundingClientRect();
+    if (!card) return;
+    const { width, height, gap } = TOOLS;
+    const limit = (value: number, max: number) => Math.max(gap, Math.min(value, max - gap));
+    const below = card.bottom + gap;
+    const top = below + height + gap > innerHeight ? card.top - gap - height : below;
+    tools.style.left = `${limit(card.left, innerWidth - width)}px`;
+    tools.style.top = `${limit(top, innerHeight - height)}px`;
   }
 
   protected openCard(event: MouseEvent, note: StudyNote): void {
@@ -484,6 +521,8 @@ export class Editor {
     world.style.willChange = moving ? 'transform' : '';
     const wrap = (value: number) => (((value * 0.35) % STAR_TILE) + STAR_TILE) % STAR_TILE;
     stars.style.transform = `translate3d(${wrap(x)}px, ${wrap(y)}px, 0)`;
+    world.style.setProperty('--unzoom', String(Math.min(MAX_UNZOOM, Math.max(1, 1 / zoom))));
+    if (this.openTools?.matches(':popover-open')) this.placeTools(this.openTools);
     this.zoomLabel.set(Math.round(zoom * 100));
   }
 
@@ -507,6 +546,17 @@ export class Editor {
   }
 
   private heightOf(id: string): number {
-    return this.card(id)?.offsetHeight ?? 220;
+    return this.card(id)?.offsetHeight ?? DEFAULT_HEIGHT;
+  }
+
+  private measureCards(): void {
+    this.heights.set(
+      new Map(
+        this.cards().map(({ nativeElement }) => [
+          nativeElement.dataset['note'] ?? '',
+          nativeElement.offsetHeight,
+        ]),
+      ),
+    );
   }
 }

@@ -33,7 +33,7 @@
 }
 
 .thread {
-  stroke: var(--color-coral);
+  stroke: var(--destaque);
   stroke-width: 2.5;
 }
 
@@ -51,7 +51,7 @@
   margin: -16px;
   place-items: center;
   border-radius: 50%;
-  color: var(--color-noite);
+  color: var(--sobre-destaque);
 }
 
 .cut::before {
@@ -59,7 +59,7 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--color-coral);
+  background: var(--destaque);
   content: '';
   transition: transform 160ms ease-out;
 }
@@ -124,12 +124,16 @@
 }
 
 .face:focus-visible {
-  outline-color: var(--color-coral);
+  outline-color: var(--destaque);
 }
 
 .face-title,
 .face-body {
   overflow-wrap: anywhere;
+}
+
+.face-title {
+  padding-right: 24px;
 }
 
 .face-body {
@@ -171,29 +175,67 @@
   transform: rotate(90deg) scale(1.25);
 }
 
-.note-tools {
+.more {
   position: absolute;
-  top: 100%;
+  top: 0;
+  right: 0;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 4px;
+}
+
+.more svg {
+  transform: scale(min(var(--unzoom, 1), 1.7));
+}
+
+/* Zoomed out, the touch area grows away from the card so it keeps its size on screen. */
+.more::after {
+  position: absolute;
+  bottom: 0;
   left: 0;
-  padding-top: 8px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 140ms;
+  width: calc(44px * var(--unzoom, 1));
+  height: calc(44px * var(--unzoom, 1));
+  content: '';
 }
 
-.note:hover .note-tools,
-.note:focus-within .note-tools {
-  opacity: 1;
-  pointer-events: auto;
+/* In the browser's top layer, so its size does not depend on the canvas zoom. */
+.note-tools {
+  position: fixed;
+  inset: auto;
+  overflow: visible;
+  background: transparent;
+  cursor: default;
 }
 
-.is-dragging .note-tools {
-  visibility: hidden;
+.note-tools > div {
+  box-shadow: 0 14px 34px var(--sombra);
+}
+
+.note-tools .swatch {
+  width: 44px;
 }
 
 /* Keeps the title readable when cards slide underneath. */
 .topbar {
   background: linear-gradient(var(--mesa) 55%, transparent);
+}
+
+@media (max-width: 1023px) {
+  .save-status.is-warning {
+    position: absolute;
+    top: 100%;
+    right: 12px;
+    left: 12px;
+    width: fit-content;
+    margin-inline: auto;
+    padding: 8px 16px;
+    border-radius: 20px;
+    background: var(--painel);
+    box-shadow: 0 10px 30px var(--sombra);
+    text-align: center;
+  }
 }
 
 .canvas-name {

@@ -125,7 +125,7 @@ export class SkyJourney {
     const style = this.stage().nativeElement.style;
     const zoom = 1 + smooth(progress / 0.5) * 0.9;
     style.setProperty('--part', smooth(progress / 0.55).toFixed(4));
-    style.setProperty('--fade', clamp(1 - progress * 6).toFixed(3));
+    style.setProperty('--fade', clamp(1 - progress * 4).toFixed(3));
     style.setProperty('--zoom', zoom.toFixed(4));
 
     const y = Math.max(height * 0.3, height - mascot * zoom * 0.97);
@@ -134,9 +134,10 @@ export class SkyJourney {
     const lens = (size: number) => `circle(${size.toFixed(1)}px at 50% ${y.toFixed(1)}px)`;
     this.rim().nativeElement.style.clipPath = lens(radius && radius + Math.min(18, radius * 0.2));
     this.night().nativeElement.style.clipPath = lens(radius);
+    // The cards arrive while the lens is still small, so it never opens onto an empty sky.
     this.night().nativeElement.style.setProperty(
       '--fly',
-      (1 - smooth((progress - 0.12) / 0.6)).toFixed(4),
+      (1 - smooth((progress - 0.05) / 0.3)).toFixed(4),
     );
     this.opened.set(progress > 0.55);
   }

@@ -7,6 +7,7 @@ import { CanvasPreview } from '../shared/canvas-preview';
 import { CanvasStore } from '../shared/canvas-store';
 import { StudyCanvas, matches } from '../shared/models';
 import { Guide, GuideStep } from '../shared/guide';
+import { MotionToggle } from '../shared/motion-toggle';
 import { ThemeToggle } from '../shared/theme-toggle';
 import { SkyJourney } from './sky-journey';
 
@@ -35,6 +36,7 @@ const comparators: Record<Sort, (a: StudyCanvas, b: StudyCanvas) => number> = {
     CanvasDialog,
     CanvasPreview,
     Guide,
+    MotionToggle,
     NgTemplateOutlet,
     RouterLink,
     SkyJourney,

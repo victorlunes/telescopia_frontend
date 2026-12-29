@@ -18,8 +18,8 @@ import { Component, computed, input, model, signal } from '@angular/core';
     }
 
     .row:has(input:focus) {
-      border-color: var(--color-coral);
-      box-shadow: 0 2px 0 var(--color-coral);
+      border-color: var(--destaque);
+      box-shadow: 0 2px 0 var(--destaque);
     }
 
     .row:has([aria-invalid='true']) {

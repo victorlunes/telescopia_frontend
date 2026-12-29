@@ -5,11 +5,7 @@ import { hashPassword } from './password';
 
 export type Goal = 'prova' | 'faculdade' | 'carreira' | 'curiosidade';
 
-export type Sex = 'feminino' | 'masculino' | 'outro' | 'nao-informado';
-
 export interface Profile {
-  /** Missing in accounts created before the question existed. */
-  sex?: Sex | null;
   goal: Goal | null;
   subjects: string[];
 }

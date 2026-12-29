@@ -39,7 +39,7 @@ dialog::backdrop {
   transition: opacity 300ms;
 }
 
-.is-typing .chrome:not(:focus-within) {
+.is-typing .chrome:not(:focus-within, .has-warning) {
   opacity: 0.28;
 }
 
@@ -249,8 +249,30 @@ dialog::backdrop {
     gap: 6px;
   }
 
+  /* The formats get a row of their own, where all of them fit without scrolling. */
+  .tools {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .tools .quiet {
+    min-width: 44px;
+    height: 44px;
+  }
+
   .formats {
-    justify-content: flex-start;
+    flex: 1 0 100%;
+    order: 1;
+    gap: 0;
+  }
+
+  .formats .format {
+    min-width: 0;
+    flex: 1 1 0;
+  }
+
+  .formats .gap {
+    display: none;
   }
 
   .sheet {

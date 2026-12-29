@@ -42,6 +42,8 @@
   --suave: #465687;
   --titulo: #3560ae;
   --alerta: #b93e1c;
+  --destaque: #b93e1c;
+  --sobre-destaque: #fffaf0;
   --ceu-topo: #658fca;
   --ceu-base: #a9b9e2;
   --tinta-ceu: #12204f;
@@ -63,6 +65,8 @@
   --suave: #a9c1e8;
   --titulo: #a9c1e8;
   --alerta: #ff9d80;
+  --destaque: #f27a57;
+  --sobre-destaque: #12204f;
   --ceu-topo: #0b1230;
   --ceu-base: #3f589c;
   --tinta-ceu: #f5eee1;
@@ -318,6 +322,15 @@
   to {
     clip-path: circle(150vmax at var(--iris-x, 50%) var(--iris-y, 50%));
   }
+}
+
+/* Paused by the user: clouds stop where they are, meteors and blinks go away. */
+:root[data-movimento='parado'] .cloud {
+  animation-play-state: paused;
+}
+
+:root[data-movimento='parado'] :is(.meteor, .comet, .eyes) {
+  animation: none;
 }
 
 ::view-transition-old(root) {

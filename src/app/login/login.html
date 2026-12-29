@@ -1,8 +1,11 @@
 <main class="sky">
   <app-backdrop [lower]="lower()" />
-  @if (step() !== 'tema') {
-    <app-theme-toggle class="toggle" [class.is-lower]="lower()" />
-  }
+  <div class="toggles" [class.is-lower]="lower()">
+    <app-motion-toggle />
+    @if (step() !== 'tema') {
+      <app-theme-toggle />
+    }
+  </div>
 
   <div #stage class="stage" [class.is-modal]="progress()">
     <app-mascot
@@ -189,30 +192,10 @@
               <ng-container [ngTemplateOutlet]="newPassword" />
             </div>
           }
-          @case ('sexo') {
-            <div class="step">
-              <h2 id="login-heading" class="heading" tabindex="-1">Qual é o seu sexo?</h2>
-              <p class="lead">Sua conta está criada. A resposta fica só no seu perfil.</p>
-              <fieldset class="options" aria-labelledby="login-heading">
-                @for (item of sexes; track item.id) {
-                  <label class="option">
-                    <input
-                      class="sr-only"
-                      type="radio"
-                      name="sexo"
-                      [checked]="sex() === item.id"
-                      (change)="sex.set(item.id); clearMessages()"
-                    />
-                    {{ item.label }}
-                  </label>
-                }
-              </fieldset>
-            </div>
-          }
           @case ('objetivo') {
             <div class="step">
               <h2 id="login-heading" class="heading" tabindex="-1">Qual é o seu objetivo?</h2>
-              <p class="lead">Vamos deixar o espaço com a sua cara.</p>
+              <p class="lead">Sua conta está criada. Agora vamos deixar o espaço com a sua cara.</p>
               <fieldset class="options" aria-labelledby="login-heading">
                 @for (item of goals; track item.id) {
                   <label class="option">
@@ -335,12 +318,9 @@
             </p>
           }
           @case ('objetivo') {
-            <div class="after flex justify-center gap-6">
-              <button class="link" type="button" (click)="open('sexo')">Voltar</button>
-              <button class="link" type="button" (click)="goal.set(null); open('assuntos')">
-                Pular
-              </button>
-            </div>
+            <button class="link after" type="button" (click)="goal.set(null); open('assuntos')">
+              Pular
+            </button>
           }
           @case ('assuntos') {
             <div class="after flex justify-center gap-6">

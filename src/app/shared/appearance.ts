@@ -5,6 +5,7 @@ export const PAPERS = ['amarelado', 'branco', 'preto'] as const;
 export type Paper = (typeof PAPERS)[number];
 
 const THEME_KEY = 'telescopia-tema';
+const MOTION_KEY = 'telescopia-movimento';
 const PAPER_KEY = 'telescopia-fundo-escrita';
 
 function read<T extends string>(key: string, options: readonly T[]): T | null {
@@ -31,6 +32,11 @@ export class Appearance {
   private readonly systemDark = signal(this.system?.matches ?? false);
   private readonly chosenTheme = signal(read<Theme>(THEME_KEY, ['claro', 'escuro']));
   private readonly chosenPaper = signal(read(PAPER_KEY, PAPERS));
+
+  private readonly stopped = signal(read(MOTION_KEY, ['parado']) !== null);
+
+  /** Whether the user stopped the background animations. */
+  readonly paused = this.stopped.asReadonly();
 
   /** Null while following the system. */
   readonly preference = this.chosenTheme.asReadonly();
@@ -65,14 +71,22 @@ export class Appearance {
     else change();
   }
 
+  toggleMotion(): void {
+    this.stopped.update((stopped) => !stopped);
+    remember(MOTION_KEY, this.stopped() ? 'parado' : '');
+    this.paint();
+  }
+
   choosePaper(paper: Paper): void {
     remember(PAPER_KEY, paper);
     this.chosenPaper.set(paper);
   }
 
-  /** index.html does the same before the first paint, to avoid a flash. */
+  /** index.html does the same with the theme before the first paint, to avoid a flash. */
   private paint(): void {
-    document.documentElement.dataset['tema'] = this.theme();
+    const { dataset } = document.documentElement;
+    dataset['tema'] = this.theme();
+    dataset['movimento'] = this.stopped() ? 'parado' : 'livre';
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute('content', this.theme() === 'escuro' ? '#0b1230' : '#7199d0');

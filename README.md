@@ -18,9 +18,11 @@ Abra `http://localhost:4200/`. Os dados ficam salvos somente no navegador (`loca
 - **Escrever:** clique em um cartão para abrir a escrita em tela cheia. `Esc` volta ao canvas.
 - **Formatar:** use a barra no topo, os atalhos (`Ctrl/⌘ + B`, `I`, `U`, `E`) ou Markdown: `**negrito**`, `- lista`, `> citação` e três crases para bloco de código. `Tab` indenta dentro do código.
 - **Mover:** arraste o cartão, ou use as setas com ele em foco.
+- **Cor e exclusão:** use o botão `⋯` no canto do cartão.
 - **Conectar:** arraste a estrela de um cartão até outro.
 - **Navegar:** arraste o fundo; zoom com pinça ou `Ctrl` + roda do mouse.
 - **Tema:** o botão de lua ou sol alterna entre claro e escuro. Sem escolha, o app segue o sistema.
+- **Animações:** o botão de pausa, no login e na página inicial, para as nuvens e os meteoros.
 - **Fundo da escrita:** dentro do cartão, escolha amarelado, branco ou preto. Vale para todos os cartões.
 - **Buscar:** `Ctrl/⌘ + K`.
 

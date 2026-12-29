@@ -15,6 +15,16 @@ describe('Appearance', () => {
     expect(appearance.paper()).toBe('branco');
   });
 
+  it('remembers that the background was paused', () => {
+    TestBed.inject(Appearance).toggleMotion();
+    expect(document.documentElement.dataset['movimento']).toBe('parado');
+    TestBed.resetTestingModule();
+    const appearance = TestBed.inject(Appearance);
+    expect(appearance.paused()).toBe(true);
+    appearance.toggleMotion();
+    expect(document.documentElement.dataset['movimento']).toBe('livre');
+  });
+
   it('restores saved choices and ignores unknown ones', () => {
     localStorage.setItem('telescopia-tema', 'escuro');
     localStorage.setItem('telescopia-fundo-escrita', 'roxo');

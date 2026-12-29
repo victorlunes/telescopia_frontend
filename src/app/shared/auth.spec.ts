@@ -40,7 +40,7 @@ describe('Auth', () => {
     expect(await finish(auth().confirmCode('000000'))).toBe(true);
     expect(auth().user()).toEqual({ name: 'Ana', email: EMAIL, profile: null });
     expect(auth().ready()).toBe(false);
-    await finish(auth().saveProfile({ sex: 'feminino', goal: null, subjects: ['Java'] }));
+    await finish(auth().saveProfile({ goal: null, subjects: ['Java'] }));
     expect(auth().ready()).toBe(true);
     expect(localStorage.getItem('telescopia-contas')).toContain(EMAIL);
     expect(localStorage.getItem('telescopia-contas')).not.toContain(PASSWORD);
@@ -50,7 +50,6 @@ describe('Auth', () => {
     expect(await finish(auth().signIn('outra@exemplo.com', PASSWORD, true))).toBe('sem-conta');
     expect(await finish(auth().signIn(EMAIL, PASSWORD, true))).toBe('ok');
     expect(auth().user()?.profile).toEqual({
-      sex: 'feminino',
       goal: null,
       subjects: ['Java'],
     });

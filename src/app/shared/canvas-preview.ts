@@ -1,4 +1,5 @@
 import { Component, computed, input } from '@angular/core';
+import { linkLine } from './link-line';
 import { NOTE_WIDTH, NoteColor, StudyCanvas } from './models';
 
 const FILLS: Record<NoteColor, [fill: string, ink: string]> = {
@@ -22,6 +23,7 @@ const FILLS: Record<NoteColor, [fill: string, ink: string]> = {
       );
     }
     line {
+      stroke: var(--destaque);
       stroke-dasharray: 1;
       stroke-dashoffset: clamp(0, var(--fly, 0) * 4, 1);
     }
@@ -38,7 +40,6 @@ const FILLS: Record<NoteColor, [fill: string, ink: string]> = {
             [attr.y1]="line.y1"
             [attr.x2]="line.x2"
             [attr.y2]="line.y2"
-            stroke="#f27a57"
             stroke-width="5"
             pathLength="1"
           />
@@ -95,11 +96,11 @@ export class CanvasPreview {
         ink,
       };
     });
-    const pins = new Map(cards.map((card) => [card.id, { x: card.x + NOTE_WIDTH / 2, y: card.y }]));
+    const byId = new Map(cards.map((card) => [card.id, card]));
     const lines = this.canvas().links.flatMap(({ id, from, to }) => {
-      const start = pins.get(from);
-      const end = pins.get(to);
-      return start && end ? [{ id, x1: start.x, y1: start.y, x2: end.x, y2: end.y }] : [];
+      const start = byId.get(from);
+      const end = byId.get(to);
+      return start && end ? [{ id, ...linkLine(start, end) }] : [];
     });
     const pad = 70;
     const left = Math.min(...cards.map((card) => card.x)) - pad;
