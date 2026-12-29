@@ -1,0 +1,223 @@
+:host {
+  display: block;
+  height: 290svh;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 520px;
+  overflow: clip;
+  background: linear-gradient(var(--ceu-topo), var(--ceu-base) 85%);
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+.word {
+  position: absolute;
+  top: 88px;
+  left: 0;
+  width: 100%;
+  height: 46svh;
+  transform: translate3d(0, calc(var(--part, 0) * -60svh), 0);
+}
+
+.meteors {
+  overflow: hidden;
+  opacity: var(--fade, 1);
+  pointer-events: none;
+}
+
+/* Falls along its own axis, then waits out of sight for the rest of the cycle. */
+.meteor {
+  position: absolute;
+  top: -4%;
+  left: 92%;
+  width: clamp(130px, 17vw, 260px);
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, transparent, #fffaf0);
+  opacity: 0;
+  rotate: 152deg;
+  animation: fall 13s linear 2.5s infinite;
+}
+
+.meteor::after {
+  position: absolute;
+  top: 50%;
+  right: -13px;
+  width: 28px;
+  height: 28px;
+  background: #fffaf0;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  content: '';
+  translate: 0 -50%;
+}
+
+.meteor-late {
+  top: 24%;
+  left: 104%;
+  rotate: 161deg;
+  scale: 0.7;
+  animation-duration: 21s;
+  animation-delay: 9s;
+}
+
+@keyframes fall {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  1.5% {
+    opacity: 1;
+  }
+  8% {
+    opacity: 1;
+  }
+  11%,
+  100% {
+    opacity: 0;
+    transform: translateX(125vw);
+  }
+}
+
+.clouds-back,
+.clouds-left,
+.clouds-right {
+  pointer-events: none;
+}
+
+.clouds-back {
+  transform: translate3d(0, calc(var(--part, 0) * -40svh), 0);
+}
+
+.clouds-left {
+  transform: translate3d(calc(var(--part, 0) * -65vw), calc(var(--part, 0) * 12svh), 0);
+}
+
+.clouds-right {
+  transform: translate3d(calc(var(--part, 0) * 65vw), calc(var(--part, 0) * 12svh), 0);
+}
+
+.cloud {
+  filter: var(--nuvem);
+  position: absolute;
+  max-width: none;
+  height: auto;
+  animation: drift 38s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.clouds-left .cloud {
+  bottom: -6svh;
+  left: max(-14vw, -220px);
+  width: max(52vw, 520px);
+}
+
+.clouds-right .cloud {
+  right: max(-13vw, -220px);
+  bottom: -5svh;
+  width: max(55vw, 540px);
+  animation-duration: 46s;
+  animation-direction: alternate-reverse;
+}
+
+.cloud-light {
+  top: 38svh;
+  left: 56%;
+  width: max(21vw, 220px);
+  animation-duration: 60s;
+}
+
+.cloud-far {
+  top: 6svh;
+  left: 9%;
+  width: max(13vw, 140px);
+  animation-duration: 70s;
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(-2.5%, 0, 0);
+  }
+  to {
+    transform: translate3d(3.5%, -1.5%, 0);
+  }
+}
+
+.mascot {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(44svh, 420px, 78vw);
+  aspect-ratio: 1;
+  transform: translateX(-50%) scale(var(--zoom, 1));
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .word {
+    height: 39svh;
+  }
+
+  .mascot {
+    width: min(34svh, 300px);
+  }
+}
+
+.copy {
+  opacity: var(--fade, 1);
+}
+
+.rim {
+  background: var(--color-coral);
+  clip-path: circle(0);
+  pointer-events: none;
+}
+
+.night {
+  background: var(--mesa);
+  clip-path: circle(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meteors {
+    display: none;
+  }
+
+  :host,
+  .stage {
+    height: auto;
+  }
+
+  .stage {
+    position: relative;
+    padding-top: 100svh;
+  }
+
+  .layer:not(.night) {
+    bottom: auto;
+    height: 100svh;
+    overflow: clip;
+  }
+
+  .mascot {
+    top: calc(100svh - min(44svh, 420px, 78vw));
+    bottom: auto;
+  }
+
+  .rim {
+    display: none;
+  }
+
+  .night {
+    position: relative;
+    height: 100svh;
+    clip-path: none;
+  }
+}

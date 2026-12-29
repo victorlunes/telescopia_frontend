@@ -1,0 +1,403 @@
+<app-sky-journey #journey>
+  <div sky class="contents">
+    <h1 class="sr-only">Telescopia, seus canvas de estudo</h1>
+    <header class="absolute inset-x-0 top-0 flex items-center justify-between px-5 pt-5 sm:px-8">
+      <button
+        class="pill h-11 bg-creme px-5 text-sm text-noite"
+        type="button"
+        (click)="showGuide()"
+      >
+        Como usar
+      </button>
+      <div class="flex items-center gap-1 text-sm font-semibold text-tinta-ceu">
+        <app-theme-toggle />
+        <div class="relative">
+          <button
+            class="pill h-12 gap-3 pl-3"
+            type="button"
+            aria-label="Sua conta"
+            [attr.aria-expanded]="menuId() === 'conta'"
+            (click)="toggleMenu($event, 'conta')"
+          >
+            <span class="max-w-[30vw] truncate">{{ name() }}</span>
+            <span
+              class="grid size-10 place-items-center rounded-full bg-creme font-poster text-lg text-noite uppercase"
+              aria-hidden="true"
+              >{{ name().charAt(0) }}</span
+            >
+          </button>
+          @if (menuId() === 'conta') {
+            <div class="menu account">
+              <p class="truncate px-3.5 py-2 font-medium">{{ auth.user()?.email }}</p>
+              <button type="button" (click)="signOut()">Sair</button>
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+    <div class="intro text-tinta-ceu">
+      <p class="font-serifa text-4xl leading-none italic sm:text-5xl">
+        {{ greeting }}, {{ name() }}
+      </p>
+      <p class="mt-3 text-base leading-snug font-medium">
+        {{ purpose() }}
+      </p>
+    </div>
+    <div class="hero-actions">
+      <button
+        class="pill h-13 bg-creme px-6 text-noite"
+        type="button"
+        data-guide="novo"
+        (click)="openDialog()"
+      >
+        <svg viewBox="0 0 20 20" class="icon" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
+        Novo canvas
+      </button>
+      @if (featured()) {
+        <button class="pill h-13 bg-noite px-6 text-creme" type="button" (click)="journey.enter()">
+          Ver meu canvas
+          <svg viewBox="0 0 20 20" class="icon" aria-hidden="true">
+            <path d="M10 4v12M5 11l5 5 5-5" />
+          </svg>
+        </button>
+      }
+    </div>
+  </div>
+
+  <div night class="flex h-full flex-col text-tinta">
+    @if (featured(); as canvas) {
+      <app-canvas-preview class="min-h-0 flex-1" [canvas]="canvas" />
+      <div
+        class="flex flex-none flex-wrap items-end justify-between gap-x-10 gap-y-5 px-5 pt-4 pb-8 sm:px-10 sm:pb-10"
+      >
+        <div class="min-w-0">
+          <p class="font-serifa text-2xl text-suave italic">Continue de onde parou</p>
+          <h2
+            class="line-clamp-2 py-[0.15em] font-poster text-5xl leading-[1.12] wrap-anywhere uppercase sm:text-7xl"
+          >
+            {{ canvas.title }}
+          </h2>
+          <p class="mt-2 font-medium text-suave">
+            {{ canvas.area }}, {{ cards(canvas.notes.length) }}, editado
+            {{ edited(canvas.updatedAt) }}
+          </p>
+        </div>
+        <a class="pill h-14 bg-coral px-8 text-lg text-noite" [routerLink]="['/canvas', canvas.id]"
+          >Abrir canvas</a
+        >
+      </div>
+    } @else {
+      <div
+        class="starfield grid h-full place-content-center justify-items-center gap-5 px-6 text-center"
+      >
+        <h2 class="font-poster text-5xl uppercase">Seu céu está vazio</h2>
+        <p class="max-w-[36ch] text-suave">
+          Crie o primeiro canvas para juntar as ideias de um assunto.
+        </p>
+        <button class="pill h-13 bg-coral px-7 text-noite" type="button" (click)="openDialog()">
+          Novo canvas
+        </button>
+        @if (subjects().length) {
+          <p class="mt-4 text-suave">Ou comece por um assunto que você escolheu:</p>
+          <div class="flex max-w-xl flex-wrap justify-center gap-2">
+            @for (subject of subjects(); track subject) {
+              <button class="chip bg-mesa" type="button" (click)="startWith(subject)">
+                {{ subject }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+</app-sky-journey>
+
+<main class="mx-auto max-w-[1480px] px-5 pt-20 pb-24 sm:px-8">
+  <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+    <h2 class="font-poster text-6xl leading-[1.1] text-titulo uppercase sm:text-7xl">
+      Seus canvas
+    </h2>
+    @if (many()) {
+      <label
+        class="flex h-12 w-full items-center gap-3 border-b-2 border-tinta focus-within:border-alerta sm:w-80"
+      >
+        <svg viewBox="0 0 20 20" class="icon" aria-hidden="true">
+          <circle cx="9" cy="9" r="5.5" />
+          <path d="m13.2 13.2 3.8 3.8" />
+        </svg>
+        <input
+          #search
+          class="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-tinta/65"
+          type="search"
+          aria-label="Buscar em canvas e cartões"
+          placeholder="Buscar em canvas e cartões"
+          [value]="query()"
+          (input)="query.set(search.value)"
+        />
+      </label>
+    }
+  </div>
+
+  @if (many()) {
+    <div class="mt-6 mb-7 flex flex-wrap items-center justify-between gap-4">
+      <div
+        class="-mx-5 flex max-w-[100vw] gap-2 overflow-x-auto px-5 py-1 sm:mx-0 sm:px-1"
+        role="group"
+        aria-label="Filtrar por área"
+      >
+        <button
+          class="chip"
+          type="button"
+          [attr.aria-pressed]="!activeArea()"
+          (click)="area.set(null)"
+        >
+          Todos
+        </button>
+        @for (item of areas(); track item.name) {
+          <button
+            class="chip"
+            type="button"
+            [attr.aria-pressed]="activeArea() === item.name"
+            (click)="area.set(item.name)"
+          >
+            {{ item.name }} <span class="opacity-70">{{ item.count }}</span>
+          </button>
+        }
+      </div>
+      <div class="flex items-center gap-3 text-sm font-semibold">
+        <select
+          #order
+          class="h-11 rounded-full bg-transparent px-2"
+          aria-label="Ordenar canvas"
+          (change)="sort.set($any(order.value))"
+        >
+          <option value="recentes">Mais recentes</option>
+          <option value="nome">Nome</option>
+          <option value="cartoes">Mais cartões</option>
+        </select>
+        <div
+          class="flex rounded-full border-2 border-tinta p-0.5"
+          role="group"
+          aria-label="Modo de exibição"
+        >
+          <button
+            class="view-toggle"
+            type="button"
+            aria-label="Ver em capas"
+            title="Capas"
+            [attr.aria-pressed]="view() === 'capas'"
+            (click)="setView('capas')"
+          >
+            <svg viewBox="0 0 20 20" class="icon" aria-hidden="true">
+              <path d="M3.5 3.5h5v5h-5zM11.5 3.5h5v5h-5zM3.5 11.5h5v5h-5zM11.5 11.5h5v5h-5z" />
+            </svg>
+          </button>
+          <button
+            class="view-toggle"
+            type="button"
+            aria-label="Ver em lista"
+            title="Lista"
+            [attr.aria-pressed]="view() === 'lista'"
+            (click)="setView('lista')"
+          >
+            <svg viewBox="0 0 20 20" class="icon" aria-hidden="true">
+              <path d="M3.5 5h13M3.5 10h13M3.5 15h13" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <p class="mt-3 mb-8 max-w-[60ch] text-lg">
+      Cada canvas guarda um assunto. Quando você tiver mais de um, a busca, os filtros por área e a
+      ordenação aparecem aqui.
+    </p>
+  }
+
+  <ng-template #actions let-canvas>
+    <div class="relative flex-none">
+      <button
+        class="icon-button size-11"
+        type="button"
+        title="Mais ações"
+        [attr.aria-label]="'Ações de ' + canvas.title"
+        [attr.aria-expanded]="menuId() === canvas.id"
+        (click)="toggleMenu($event, canvas.id)"
+      >
+        <svg viewBox="0 0 20 20" class="icon" aria-hidden="true">
+          <path d="M4.5 10h.01M10 10h.01M15.5 10h.01" stroke-width="3" />
+        </svg>
+      </button>
+      @if (menuId() === canvas.id) {
+        <div class="menu">
+          <button type="button" (click)="store.togglePin(canvas.id)">
+            {{ canvas.pinned ? 'Desafixar' : 'Fixar no topo' }}
+          </button>
+          <button type="button" (click)="openDialog(canvas)">Editar detalhes</button>
+          <button type="button" (click)="store.duplicate(canvas.id)">Duplicar</button>
+          <button type="button" class="text-alerta" (click)="store.remove(canvas.id)">
+            Excluir
+          </button>
+        </div>
+      }
+    </div>
+  </ng-template>
+
+  @if (many() && !visible().length) {
+    <div class="grid justify-items-start gap-4 border-t-2 border-tinta py-14">
+      <p class="font-poster text-4xl uppercase">Nada nesse pedaço do céu</p>
+      <p>Nenhum canvas combina com a busca e o filtro atuais.</p>
+      <button class="pill h-12 bg-tinta px-6 text-fundo" type="button" (click)="clearFilters()">
+        Limpar filtros
+      </button>
+    </div>
+  } @else if (view() === 'capas' || !many()) {
+    <ul class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      @for (canvas of visible(); track canvas.id; let first = $first) {
+        <li
+          class="tile cor-{{ canvas.color }}"
+          [class.xl:col-span-2]="first"
+          [class.tile-raised]="menuId() === canvas.id"
+        >
+          <app-canvas-preview class="m-3 mb-0 h-64" [canvas]="canvas" />
+          @if (canvas.pinned) {
+            <svg
+              class="absolute top-6 right-6 size-14"
+              viewBox="0 0 60 60"
+              role="img"
+              aria-label="Fixado"
+            >
+              <path
+                class="seal"
+                d="M30 1l5 5 7-3 3 7 7 0 0 7 7 3-3 7 4 5-5 4 2 7-7 2-1 7-7-1-4 6-6-4-6 4-4-6-7 1-1-7-7-2 2-7-5-4 4-5-3-7 7-3 0-7 7 0 3-7 7 3z"
+              />
+              <path d="m30 17 4 9 9 1-7 6 2 10-8-5-8 5 2-10-7-6 9-1z" fill="#12204f" />
+            </svg>
+          }
+          <div class="flex items-end gap-2 py-3 pr-2 pl-5">
+            <div class="min-w-0 flex-1 pb-1">
+              <h3
+                class="font-poster leading-[1.15] uppercase"
+                [class]="first ? 'text-4xl lg:text-5xl' : 'text-3xl'"
+              >
+                <a
+                  class="tile-link line-clamp-2 py-[0.2em] wrap-anywhere"
+                  [routerLink]="['/canvas', canvas.id]"
+                  >{{ canvas.title }}</a
+                >
+              </h3>
+              <p class="mt-1.5 text-sm font-medium">
+                <span class="mr-2 font-serifa text-xl leading-none italic">{{ canvas.area }}</span>
+                {{ cards(canvas.notes.length) }}, editado {{ edited(canvas.updatedAt) }}
+              </p>
+            </div>
+            <ng-container
+              [ngTemplateOutlet]="actions"
+              [ngTemplateOutletContext]="{ $implicit: canvas }"
+            />
+          </div>
+        </li>
+      }
+      <li class="min-h-48">
+        <button
+          class="group grid size-full min-h-48 content-center justify-items-center gap-3 border-2 border-dashed border-tinta/50 p-6 transition-colors hover:border-tinta hover:bg-realce"
+          type="button"
+          (click)="openDialog()"
+        >
+          <svg
+            viewBox="0 0 20 20"
+            class="icon size-10 transition-transform duration-300 group-hover:rotate-90"
+            aria-hidden="true"
+          >
+            <path d="M10 3v14M3 10h14" />
+          </svg>
+          <span class="font-poster text-2xl uppercase">Novo canvas</span>
+          <span class="max-w-[26ch] text-sm font-medium"
+            >Comece outro assunto em um espaço só dele</span
+          >
+        </button>
+      </li>
+    </ul>
+  } @else {
+    <ul class="border-t-2 border-tinta">
+      @for (canvas of visible(); track canvas.id) {
+        <li class="row" [class.tile-raised]="menuId() === canvas.id">
+          <span class="w-20 font-poster text-3xl max-sm:hidden">{{
+            shortDate(canvas.updatedAt)
+          }}</span>
+          <span
+            class="cor-{{ canvas.color }} size-5 flex-none rounded-full"
+            aria-hidden="true"
+          ></span>
+          <h3 class="min-w-0 flex-1 text-lg font-semibold">
+            <a class="tile-link" [routerLink]="['/canvas', canvas.id]">{{ canvas.title }}</a>
+            <span class="ml-2 font-serifa text-xl font-normal italic">{{ canvas.area }}</span>
+          </h3>
+          @if (canvas.pinned) {
+            <span class="text-sm font-semibold text-alerta">Fixado</span>
+          }
+          <span class="w-24 text-right text-sm font-medium max-sm:hidden">{{
+            cards(canvas.notes.length)
+          }}</span>
+          <ng-container
+            [ngTemplateOutlet]="actions"
+            [ngTemplateOutletContext]="{ $implicit: canvas }"
+          />
+        </li>
+      }
+    </ul>
+    <button class="pill mt-7 h-12 bg-tinta px-6 text-fundo" type="button" (click)="openDialog()">
+      Novo canvas
+    </button>
+  }
+
+  <section
+    class="mt-24 grid gap-x-16 gap-y-8 border-t-2 border-tinta pt-10 lg:grid-cols-[1fr_2fr]"
+    aria-labelledby="how-title"
+  >
+    <div>
+      <h2 id="how-title" class="font-poster text-5xl leading-[1.1] text-titulo uppercase">
+        Dentro do canvas
+      </h2>
+      <button class="pill mt-6 h-12 border-2 border-tinta px-6" type="button" (click)="showGuide()">
+        Rever o guia
+      </button>
+    </div>
+    <dl class="grid gap-x-12 gap-y-8 sm:grid-cols-2">
+      <div>
+        <dt class="text-lg font-semibold">Escrever</dt>
+        <dd class="mt-1 leading-relaxed">
+          Clique em um cartão para entrar nele. A escrita ocupa a tela inteira, com negrito,
+          itálico, listas e blocos de código.
+        </dd>
+      </div>
+      <div>
+        <dt class="text-lg font-semibold">Conectar</dt>
+        <dd class="mt-1 leading-relaxed">
+          Arraste a estrela no topo de um cartão até outro. Uma linha passa a ligar as duas ideias.
+        </dd>
+      </div>
+      <div>
+        <dt class="text-lg font-semibold">Navegar</dt>
+        <dd class="mt-1 leading-relaxed">
+          Arraste o fundo para andar pelo espaço. Para o zoom, use o gesto de pinça ou Ctrl com a
+          roda do mouse.
+        </dd>
+      </div>
+      <div>
+        <dt class="text-lg font-semibold">Organizar</dt>
+        <dd class="mt-1 leading-relaxed">
+          Mova os cartões como quiser ou peça para o botão Organizar alinhar tudo em colunas. Dá
+          para desfazer.
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  @if (store.warning()) {
+    <p class="mt-8 font-semibold text-alerta" role="alert">{{ store.warning() }}</p>
+  }
+</main>
+
+<app-canvas-dialog (saved)="saveDialog($event)" />
+<app-guide name="biblioteca" [steps]="guideSteps" />

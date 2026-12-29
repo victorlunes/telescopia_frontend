@@ -1,0 +1,189 @@
+.chip {
+  display: inline-flex;
+  height: 2.75rem;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 1.1rem;
+  border: 2px solid var(--tinta);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color 160ms;
+}
+
+.chip:hover {
+  background: var(--realce);
+}
+
+.chip[aria-pressed='true'],
+.view-toggle[aria-pressed='true'] {
+  background: var(--tinta);
+  color: var(--fundo);
+}
+
+.view-toggle {
+  display: grid;
+  width: 2.5rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: 999px;
+}
+
+.tile,
+.row {
+  position: relative;
+}
+
+.tile {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.tile:hover {
+  transform: translateY(-5px);
+}
+
+.tile-raised {
+  z-index: 10;
+}
+
+/* The link covers the whole tile, so the menu has to sit above it. */
+.tile-link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.tile-link:focus-visible {
+  outline: none;
+}
+
+.tile-link:focus-visible::after {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+.icon-button,
+.menu {
+  z-index: 2;
+}
+
+.icon-button {
+  position: relative;
+}
+
+.row {
+  display: flex;
+  min-height: 4.75rem;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 2px solid var(--tinta);
+  transition: background-color 160ms;
+}
+
+.row:hover {
+  background: var(--realce);
+}
+
+.menu {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 3rem;
+  display: grid;
+  width: 12rem;
+  padding: 0.4rem;
+  background: var(--painel);
+  color: var(--tinta);
+  box-shadow: 0 12px 32px var(--sombra);
+}
+
+.row .menu {
+  top: 3rem;
+  bottom: auto;
+}
+
+.menu.account {
+  top: 3.5rem;
+  right: 0;
+  bottom: auto;
+  width: 15rem;
+}
+
+.menu button {
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-align: left;
+}
+
+.menu button.text-alerta {
+  color: var(--alerta);
+}
+
+.menu button:hover {
+  background: var(--realce);
+}
+
+.seal {
+  fill: var(--color-coral);
+  stroke: var(--color-noite);
+  stroke-width: 1.5;
+}
+
+.intro {
+  position: absolute;
+  bottom: 2rem;
+  left: 2rem;
+  max-width: 21rem;
+}
+
+.hero-actions {
+  position: absolute;
+  right: 2rem;
+  bottom: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  max-width: 30vw;
+}
+
+@media (max-width: 900px) {
+  .intro {
+    top: calc(88px + 40svh);
+    right: 1.25rem;
+    bottom: auto;
+    left: 1.25rem;
+    max-width: 26rem;
+  }
+
+  .hero-actions {
+    right: 1.25rem;
+    bottom: 1.25rem;
+    left: 1.25rem;
+    max-width: none;
+    justify-content: center;
+  }
+}
+
+/* Covers rise into place as they enter the screen, driven by the scroll itself. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tile:not(.tile-raised) {
+      animation: rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(90px) rotate(-2.5deg) scale(0.94);
+  }
+}

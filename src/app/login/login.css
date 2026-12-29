@@ -1,0 +1,483 @@
+.sky {
+  position: relative;
+  min-height: 100svh;
+  overflow: clip;
+  background: var(--ceu-topo);
+}
+
+.toggle {
+  position: absolute;
+  z-index: 1;
+  top: 16px;
+  right: 16px;
+  color: var(--tinta-ceu);
+  border-radius: 50%;
+  transition:
+    color 400ms 300ms,
+    background-color 400ms 300ms;
+}
+
+.toggle.is-lower {
+  background: var(--color-noite);
+  color: var(--color-creme);
+}
+
+/* Everything that travels with the camera when the scene changes. */
+.stage {
+  position: relative;
+  display: grid;
+  min-height: 100svh;
+  align-items: center;
+  padding: 40px 20px;
+}
+
+.content {
+  position: relative;
+  width: min(420px, 100%);
+  margin-left: clamp(0px, 9vw, 180px);
+}
+
+.wordmark {
+  margin-bottom: 34px;
+  color: var(--color-papel);
+  font-family: var(--font-letreiro);
+  font-size: clamp(3.2rem, 6vw, 5rem);
+  line-height: 1;
+  text-shadow:
+    0 1px 0 var(--color-coral),
+    0 2px 0 var(--color-coral),
+    0 3px 0 var(--color-coral),
+    0 4px 0 var(--color-coral),
+    0 5px 0 var(--color-coral),
+    0 6px 0 var(--color-noite);
+}
+
+.mascot {
+  position: absolute;
+  right: 14vw;
+  bottom: 0;
+  width: min(62svh, 38vw);
+  aspect-ratio: 1;
+}
+
+.is-modal .content {
+  width: min(460px, 100%);
+  margin-inline: auto;
+}
+
+.is-modal .wordmark {
+  margin-bottom: 30px;
+  font-size: 2.75rem;
+  text-align: center;
+}
+
+.is-modal .mascot {
+  right: 4vw;
+  width: min(38svh, 21vw);
+}
+
+/* The form is one of the app's own cards, pinned by its star. */
+.card {
+  position: relative;
+  padding: 38px 28px 26px;
+  border-radius: 4px;
+  background: var(--painel);
+  color: var(--tinta);
+  box-shadow: 0 18px 44px rgb(10 18 48 / 0.3);
+}
+
+.card.is-shaking {
+  animation: shake 380ms ease-out;
+}
+
+@keyframes shake {
+  20% {
+    transform: translateX(-9px);
+  }
+  45% {
+    transform: translateX(7px);
+  }
+  70% {
+    transform: translateX(-4px);
+  }
+}
+
+.star {
+  position: absolute;
+  top: -20px;
+  left: calc(50% - 20px);
+  width: 40px;
+  height: 40px;
+  fill: var(--color-papel);
+  stroke: var(--color-noite);
+  stroke-width: 1.5;
+}
+
+.step {
+  display: grid;
+  gap: 16px;
+  animation: step-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+
+.heading {
+  font-family: var(--font-poster);
+  font-size: 1.875rem;
+  line-height: 1.3;
+}
+
+.lead {
+  margin-top: -12px;
+  line-height: 1.5;
+}
+
+.label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.link {
+  min-height: 28px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.link:disabled {
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+/* One real field, so pasting and autofill work; the cells only draw it. */
+.code {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.code-input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: text;
+}
+
+.cell {
+  display: grid;
+  height: 58px;
+  place-items: center;
+  border: 2px solid color-mix(in srgb, var(--tinta) 45%, transparent);
+  border-radius: 8px;
+  font-family: var(--font-poster);
+  font-size: 1.625rem;
+  transition: border-color 140ms;
+}
+
+.cell.is-filled {
+  border-color: var(--tinta);
+  animation: pop 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.code-input:focus ~ .cell.is-current {
+  border-color: var(--color-coral);
+  box-shadow: 0 0 0 2px var(--color-coral);
+}
+
+.card[aria-busy='true'] .cell {
+  animation: wave 900ms ease-in-out calc(var(--i) * 80ms) infinite;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.86);
+  }
+}
+
+@keyframes wave {
+  30% {
+    transform: translateY(-6px);
+  }
+  60% {
+    transform: none;
+  }
+}
+
+.message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  min-height: 24px;
+  margin: 10px 0 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.message.is-error {
+  color: var(--alerta);
+}
+
+.join {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid color-mix(in srgb, var(--tinta) 18%, transparent);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.join .pill {
+  height: 44px;
+  padding: 0 14px 0 18px;
+  border: 2px solid var(--tinta);
+}
+
+.join .icon {
+  transition: transform 240ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.join .pill:hover .icon {
+  transform: translateY(4px);
+}
+
+.link.after {
+  display: block;
+}
+
+.after {
+  margin: 14px auto 0;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.track {
+  flex: 1;
+  overflow: hidden;
+  height: 6px;
+  border-radius: 6px;
+  background: var(--campo);
+}
+
+.track span {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--color-coral);
+  transform-origin: 0 50%;
+  transition: scale 500ms cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+
+.rules {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+  margin-top: -4px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.rules li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.rules svg {
+  width: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+.rules path {
+  stroke: var(--fundo);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-linecap: round;
+  stroke-width: 2;
+  transition: stroke-dashoffset 220ms;
+}
+
+.rules .is-met circle {
+  fill: currentColor;
+}
+
+.rules .is-met path {
+  stroke-dashoffset: 0;
+}
+
+.extras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  font-size: 0.875rem;
+}
+
+.remember {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.remember input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-coral);
+}
+
+.options,
+.themes {
+  display: grid;
+  gap: 8px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.option {
+  display: flex;
+  position: relative;
+  min-height: 48px;
+  align-items: center;
+  padding: 0 16px;
+  border: 2px solid color-mix(in srgb, var(--tinta) 32%, transparent);
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition:
+    background-color 160ms,
+    border-color 160ms,
+    color 160ms,
+    transform 160ms;
+}
+
+.option:hover {
+  border-color: var(--tinta);
+}
+
+.option:active {
+  transform: scale(0.98);
+}
+
+.option:has(:checked) {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--fundo);
+}
+
+.option:has(:focus-visible) {
+  outline: 3px solid var(--color-coral);
+  outline-offset: 2px;
+}
+
+.chip {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+}
+
+.themes {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.theme {
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 6px;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.sample {
+  width: 100%;
+  height: 62px;
+  border: 1px solid rgb(120 140 190 / 0.6);
+  border-radius: 5px;
+}
+
+.sample-claro {
+  background: linear-gradient(#ffffff 45%, #a9b9e2 45%);
+}
+
+.sample-escuro {
+  background: linear-gradient(#0b1230 45%, #3f589c 45%);
+}
+
+.sample-sistema {
+  background: linear-gradient(105deg, #ffffff 50%, #0b1230 50%);
+}
+
+.heading:focus {
+  outline: none;
+}
+
+.note {
+  margin-top: 18px;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 1200px) {
+  .mascot {
+    right: 6vw;
+    width: min(62svh, 34vw);
+  }
+
+  .is-modal .mascot {
+    right: 2vw;
+    width: min(38svh, 21vw);
+  }
+}
+
+@media (max-width: 900px) {
+  .stage {
+    align-items: start;
+    padding-top: 64px;
+    padding-bottom: 38svh;
+  }
+
+  .content {
+    margin-inline: auto;
+  }
+
+  .wordmark {
+    text-align: center;
+  }
+
+  .mascot,
+  .is-modal .mascot {
+    right: calc(50% - 17svh);
+    width: 34svh;
+  }
+}

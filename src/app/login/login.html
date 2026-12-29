@@ -1,0 +1,360 @@
+<main class="sky">
+  <app-backdrop [lower]="lower()" />
+  @if (step() !== 'tema') {
+    <app-theme-toggle class="toggle" [class.is-lower]="lower()" />
+  }
+
+  <div #stage class="stage" [class.is-modal]="progress()">
+    <app-mascot
+      class="mascot"
+      [searching]="phase() === 'carregando'"
+      [happy]="phase() === 'feito'"
+      [shy]="shy()"
+    />
+    <div class="content">
+      <h1 class="wordmark">Telescopia</h1>
+
+      <form
+        class="card"
+        novalidate
+        [class.is-shaking]="shaking()"
+        [attr.aria-busy]="phase() === 'carregando'"
+        (submit)="submit($event)"
+        (focusin)="watchPassword($event)"
+        (focusout)="leaveField($event)"
+        (animationend)="shaking.set(false)"
+      >
+        <svg class="star" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 1.5 14.6 9.4 22.5 12l-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6z" />
+        </svg>
+
+        @if (progress(); as progress) {
+          <div class="progress">
+            <span class="track" aria-hidden="true">
+              <span [style.scale]="progress.current / progress.total + ' 1'"></span>
+            </span>
+            Etapa {{ progress.current }} de {{ progress.total }}
+          </div>
+        }
+
+        <ng-template #emailField>
+          <app-text-field
+            fieldId="email"
+            label="E-mail"
+            type="email"
+            autocomplete="username"
+            placeholder="voce@exemplo.com"
+            [error]="errors().email"
+            [locked]="phase() !== 'pronto'"
+            [value]="email()"
+            (valueChange)="email.set($event); clearError('email')"
+          />
+          @if (suggestion(); as other) {
+            <button class="link text-sm" type="button" (click)="choose(other)">
+              {{ other === 'criar' ? 'Criar conta com ele' : 'Entrar com ele' }}
+            </button>
+          }
+        </ng-template>
+
+        <ng-template #newPassword>
+          <app-text-field
+            fieldId="senha"
+            label="Crie uma senha"
+            type="password"
+            autocomplete="new-password"
+            [error]="errors().senha"
+            [locked]="phase() !== 'pronto'"
+            [value]="password()"
+            (valueChange)="password.set($event); clearError('senha')"
+          />
+          <ul class="rules" aria-label="A senha precisa ter">
+            @for (rule of rules(); track rule.label) {
+              <li [class.is-met]="rule.met">
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <circle cx="8" cy="8" r="6.5" />
+                  <path d="m5 8.2 2.2 2.2L11.2 6" pathLength="1" />
+                </svg>
+                {{ rule.label }}
+                <span class="sr-only">{{ rule.met ? '(cumprido)' : '(falta)' }}</span>
+              </li>
+            }
+          </ul>
+        </ng-template>
+
+        @switch (step()) {
+          @case ('entrar') {
+            <div class="step">
+              <h2 class="heading">Que bom te ver de novo</h2>
+              <ng-container [ngTemplateOutlet]="emailField" />
+              <app-text-field
+                fieldId="senha"
+                label="Senha"
+                type="password"
+                autocomplete="current-password"
+                [error]="errors().senha"
+                [locked]="phase() !== 'pronto'"
+                [value]="password()"
+                (valueChange)="password.set($event); clearError('senha')"
+              />
+              <div class="extras">
+                <label class="remember">
+                  <input
+                    #keep
+                    type="checkbox"
+                    [checked]="remember()"
+                    (change)="remember.set(keep.checked)"
+                  />
+                  Manter conectado
+                </label>
+                <button class="link" type="button" (click)="open('esqueci')">
+                  Esqueci a senha
+                </button>
+              </div>
+            </div>
+          }
+          @case ('criar') {
+            <div class="step">
+              <h2 class="heading">Crie sua conta</h2>
+              <app-text-field
+                fieldId="nome"
+                label="Nome"
+                autocomplete="given-name"
+                placeholder="Como quer ser chamado(a)"
+                [maxlength]="30"
+                [error]="errors().nome"
+                [locked]="phase() !== 'pronto'"
+                [value]="name()"
+                (valueChange)="name.set($event); clearError('nome')"
+              />
+              <ng-container [ngTemplateOutlet]="emailField" />
+              <ng-container [ngTemplateOutlet]="newPassword" />
+            </div>
+          }
+          @case ('esqueci') {
+            <div class="step">
+              <h2 class="heading">Esqueceu a senha?</h2>
+              <p class="lead">Digite o e-mail da conta. Vamos enviar um código para criar outra.</p>
+              <ng-container [ngTemplateOutlet]="emailField" />
+            </div>
+          }
+          @case ('codigo') {
+            <div class="step">
+              <h2 class="heading">Confira seu e-mail</h2>
+              <p class="lead">
+                Digite o código de 6 números de
+                <strong class="wrap-anywhere">{{ email() }}</strong>.
+                <button
+                  class="link"
+                  type="button"
+                  (click)="open(recovering() ? 'esqueci' : 'criar')"
+                >
+                  Trocar e-mail
+                </button>
+              </p>
+              <div>
+                <label class="label" for="codigo">Código</label>
+                <div class="code">
+                  <input
+                    #codeField
+                    id="codigo"
+                    class="code-input"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    maxlength="12"
+                    aria-describedby="login-message"
+                    [readonly]="phase() !== 'pronto'"
+                    [attr.aria-invalid]="!!errors().codigo"
+                    [value]="code()"
+                    (input)="typeCode(codeField)"
+                  />
+                  @for (index of cells; track index) {
+                    <span
+                      class="cell"
+                      aria-hidden="true"
+                      [class.is-filled]="index < code().length"
+                      [class.is-current]="index === code().length"
+                      [style.--i]="index"
+                      >{{ code()[index] }}</span
+                    >
+                  }
+                </div>
+              </div>
+            </div>
+          }
+          @case ('nova-senha') {
+            <div class="step">
+              <h2 class="heading">Crie uma nova senha</h2>
+              <p class="lead wrap-anywhere">Para a conta {{ email() }}</p>
+              <ng-container [ngTemplateOutlet]="newPassword" />
+            </div>
+          }
+          @case ('sexo') {
+            <div class="step">
+              <h2 id="login-heading" class="heading" tabindex="-1">Qual é o seu sexo?</h2>
+              <p class="lead">Sua conta está criada. A resposta fica só no seu perfil.</p>
+              <fieldset class="options" aria-labelledby="login-heading">
+                @for (item of sexes; track item.id) {
+                  <label class="option">
+                    <input
+                      class="sr-only"
+                      type="radio"
+                      name="sexo"
+                      [checked]="sex() === item.id"
+                      (change)="sex.set(item.id); clearMessages()"
+                    />
+                    {{ item.label }}
+                  </label>
+                }
+              </fieldset>
+            </div>
+          }
+          @case ('objetivo') {
+            <div class="step">
+              <h2 id="login-heading" class="heading" tabindex="-1">Qual é o seu objetivo?</h2>
+              <p class="lead">Vamos deixar o espaço com a sua cara.</p>
+              <fieldset class="options" aria-labelledby="login-heading">
+                @for (item of goals; track item.id) {
+                  <label class="option">
+                    <input
+                      class="sr-only"
+                      type="radio"
+                      name="objetivo"
+                      [checked]="goal() === item.id"
+                      (change)="goal.set(item.id); clearMessages()"
+                    />
+                    {{ item.label }}
+                  </label>
+                }
+              </fieldset>
+            </div>
+          }
+          @case ('assuntos') {
+            <div class="step">
+              <h2 id="login-heading" class="heading" tabindex="-1">O que você quer estudar?</h2>
+              <p class="lead">Escolha quantos quiser. Eles viram atalhos para criar seus canvas.</p>
+              <fieldset class="chips" aria-labelledby="login-heading">
+                @for (subject of subjectOptions(); track subject) {
+                  <label class="option chip">
+                    <input
+                      class="sr-only"
+                      type="checkbox"
+                      [checked]="subjects().includes(subject)"
+                      (change)="toggleSubject(subject)"
+                    />
+                    {{ subject }}
+                  </label>
+                }
+              </fieldset>
+              <div class="flex items-end gap-2">
+                <app-text-field
+                  class="flex-1"
+                  fieldId="outro"
+                  label="Outro assunto"
+                  [maxlength]="24"
+                  [value]="otherSubject()"
+                  (valueChange)="otherSubject.set($event)"
+                  (keydown.enter)="addSubject($event)"
+                />
+                <button
+                  class="pill h-11 border-2 border-tinta px-4"
+                  type="button"
+                  (click)="addSubject()"
+                >
+                  Adicionar
+                </button>
+              </div>
+            </div>
+          }
+          @case ('tema') {
+            <div class="step">
+              <h2 id="login-heading" class="heading" tabindex="-1">Claro ou escuro?</h2>
+              <p class="lead">Toque para ver como fica. Dá para trocar quando quiser.</p>
+              <fieldset class="themes" aria-labelledby="login-heading">
+                @for (item of themes; track item.label) {
+                  <label class="option theme">
+                    <input
+                      class="sr-only"
+                      type="radio"
+                      name="tema"
+                      [checked]="appearance.preference() === item.id"
+                      (change)="appearance.chooseTheme(item.id)"
+                    />
+                    <span
+                      class="sample sample-{{ item.id ?? 'sistema' }}"
+                      aria-hidden="true"
+                    ></span>
+                    {{ item.label }}
+                  </label>
+                }
+              </fieldset>
+            </div>
+          }
+        }
+
+        <p
+          id="login-message"
+          class="message"
+          aria-live="polite"
+          [class.is-error]="errors().geral || errors().codigo"
+        >
+          {{ errors().geral || errors().codigo || notice() }}
+        </p>
+
+        <app-action-button [phase]="phase()">{{ action() }}</app-action-button>
+
+        @switch (step()) {
+          @case ('entrar') {
+            <div class="join">
+              <p>Ainda não tem conta?</p>
+              <button class="pill" type="button" (click)="choose('criar')">
+                Criar conta
+                <svg viewBox="0 0 20 20" class="icon" aria-hidden="true">
+                  <path d="M10 4v12M5 11l5 5 5-5" />
+                </svg>
+              </button>
+            </div>
+          }
+          @case ('criar') {
+            <p class="note text-center">
+              Já tem conta?
+              <button class="link" type="button" (click)="choose('entrar')">Entrar</button>
+            </p>
+          }
+          @case ('esqueci') {
+            <button class="link after" type="button" (click)="open('entrar')">
+              Voltar para o login
+            </button>
+          }
+          @case ('codigo') {
+            <p class="note">
+              Versão de teste: nenhum e-mail é enviado, use <strong>{{ testCode }}</strong>.
+              <button class="link" type="button" [disabled]="resendIn() > 0" (click)="resend()">
+                {{ resendIn() ? 'Reenviar em ' + resendIn() + ' s' : 'Reenviar código' }}
+              </button>
+            </p>
+          }
+          @case ('objetivo') {
+            <div class="after flex justify-center gap-6">
+              <button class="link" type="button" (click)="open('sexo')">Voltar</button>
+              <button class="link" type="button" (click)="goal.set(null); open('assuntos')">
+                Pular
+              </button>
+            </div>
+          }
+          @case ('assuntos') {
+            <div class="after flex justify-center gap-6">
+              <button class="link" type="button" (click)="open('objetivo')">Voltar</button>
+              <button class="link" type="button" (click)="subjects.set([]); open('tema')">
+                Pular
+              </button>
+            </div>
+          }
+          @case ('tema') {
+            <button class="link after" type="button" (click)="open('assuntos')">Voltar</button>
+          }
+        }
+      </form>
+    </div>
+  </div>
+</main>

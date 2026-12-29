@@ -1,0 +1,30 @@
+<div #stage class="stage">
+  <div class="layer meteors" aria-hidden="true">
+    <span class="meteor"></span>
+    <span class="meteor meteor-late"></span>
+  </div>
+  <div class="layer clouds-back" aria-hidden="true">
+    <img class="cloud cloud-light" src="nuvens/nuvem-leve.webp" alt="" />
+    <img class="cloud cloud-far" src="nuvens/nuvem-leve.webp" alt="" />
+  </div>
+  <canvas #word class="word" aria-hidden="true"></canvas>
+  <div class="layer clouds-left" aria-hidden="true">
+    <img class="cloud" src="nuvens/nuvem-torre.webp" alt="" fetchpriority="high" />
+  </div>
+  <div class="layer clouds-right" aria-hidden="true">
+    <img class="cloud" src="nuvens/nuvem-banco.webp" alt="" fetchpriority="high" />
+  </div>
+
+  <div #mascot class="mascot" data-guide="telescopio">
+    <app-mascot class="size-full" />
+  </div>
+
+  <div class="layer copy" [inert]="opened()">
+    <ng-content select="[sky]" />
+  </div>
+
+  <div #rim class="layer rim" aria-hidden="true"></div>
+  <div #night class="layer night" [inert]="!opened()">
+    <ng-content select="[night]" />
+  </div>
+</div>

@@ -1,0 +1,225 @@
+.board {
+  overflow: clip;
+  cursor: grab;
+}
+
+.board.is-panning {
+  cursor: grabbing;
+  user-select: none;
+}
+
+/* One repeating tile that only slides, slower than the cards, so the sky feels far away. */
+.stars {
+  position: absolute;
+  inset: -480px 0 0 -480px;
+  opacity: 0.65;
+  will-change: transform;
+}
+
+.world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+/* Only while the Organize button is moving the cards. */
+.settling .note {
+  transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-chrome] {
+  cursor: default;
+}
+
+.thread {
+  stroke: var(--color-coral);
+  stroke-width: 2.5;
+}
+
+.thread-draft {
+  stroke: var(--tinta);
+  stroke-dasharray: 3 9;
+  stroke-linecap: round;
+}
+
+.cut {
+  position: absolute;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  margin: -16px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--color-noite);
+}
+
+.cut::before {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-coral);
+  content: '';
+  transition: transform 160ms ease-out;
+}
+
+.cut svg {
+  position: relative;
+  opacity: 0;
+}
+
+.cut:hover::before,
+.cut:focus-visible::before {
+  transform: scale(2.6);
+}
+
+.cut:hover svg,
+.cut:focus-visible svg {
+  opacity: 1;
+}
+
+.note {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 4px;
+  box-shadow: 0 14px 34px var(--sombra);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition: opacity 180ms;
+}
+
+.note:hover {
+  z-index: 2;
+}
+
+.note:focus-within {
+  z-index: 3;
+}
+
+.note.is-dragging {
+  z-index: 4;
+  cursor: grabbing;
+  will-change: transform;
+}
+
+.note.is-dimmed {
+  opacity: 0.22;
+}
+
+.face {
+  display: flex;
+  width: 100%;
+  min-height: 150px;
+  flex-direction: column;
+  padding: 30px 20px 16px;
+  border-radius: 4px;
+  text-align: left;
+}
+
+.note .face:not(:disabled) {
+  cursor: inherit;
+}
+
+.face:focus-visible {
+  outline-color: var(--color-coral);
+}
+
+.face-title,
+.face-body {
+  overflow-wrap: anywhere;
+}
+
+.face-body {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 10px;
+  margin-bottom: auto;
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+}
+
+.star {
+  position: absolute;
+  top: -22px;
+  left: calc(50% - 22px);
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.star svg {
+  width: 28px;
+  height: 28px;
+  fill: var(--color-creme);
+  stroke: var(--color-noite);
+  stroke-width: 1.5;
+  transition: transform 240ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+.star:hover svg,
+.star.is-active svg {
+  fill: var(--color-coral);
+  transform: rotate(90deg) scale(1.25);
+}
+
+.note-tools {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  padding-top: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms;
+}
+
+.note:hover .note-tools,
+.note:focus-within .note-tools {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.is-dragging .note-tools {
+  visibility: hidden;
+}
+
+/* Keeps the title readable when cards slide underneath. */
+.topbar {
+  background: linear-gradient(var(--mesa) 55%, transparent);
+}
+
+.canvas-name {
+  min-width: 4ch;
+  max-width: 100%;
+  background: transparent;
+  field-sizing: content;
+  text-overflow: ellipsis;
+}
+
+.dock {
+  box-shadow: 0 14px 34px var(--sombra);
+}
+
+.dock :disabled {
+  opacity: 0.35;
+}
+
+.tool {
+  display: inline-flex;
+  height: 44px;
+  min-width: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}

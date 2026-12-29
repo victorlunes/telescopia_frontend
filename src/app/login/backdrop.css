@@ -1,0 +1,193 @@
+:host {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.world {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 200%;
+  background: linear-gradient(
+    var(--ceu-topo),
+    var(--ceu-base) 48%,
+    #4a67ad 58%,
+    #22387f 78%,
+    #0f1b46
+  );
+  transition: transform 1120ms cubic-bezier(0.62, 0, 0.24, 1);
+  will-change: transform;
+}
+
+.world.is-lower {
+  transform: translate3d(0, -50%, 0);
+}
+
+.scene {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 50%;
+}
+
+.night {
+  --estrela: #faf2e3;
+  --estrela-fraca: #a9c1e8;
+
+  top: 50%;
+}
+
+.stars {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(transparent, #000 45%);
+}
+
+/* The hidden scene rests until the camera starts moving towards it. */
+.world:not(.is-lower) .night *,
+.is-lower .day * {
+  animation-play-state: paused;
+}
+
+.cloud {
+  position: absolute;
+  max-width: none;
+  height: auto;
+  filter: var(--nuvem);
+  animation: drift 40s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.cloud-back {
+  top: 9%;
+  right: 6vw;
+  width: max(17vw, 160px);
+}
+
+.cloud-left {
+  bottom: -14%;
+  left: -14vw;
+  width: max(46vw, 480px);
+}
+
+.cloud-right {
+  right: -12vw;
+  bottom: -12%;
+  width: max(50vw, 500px);
+  animation-direction: alternate-reverse;
+}
+
+.passing {
+  left: 0;
+  filter: brightness(0.66) saturate(0.9);
+  animation: pass linear infinite;
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(-2.5%, 0, 0);
+  }
+  to {
+    transform: translate3d(3.5%, -1.5%, 0);
+  }
+}
+
+@keyframes pass {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: translate3d(100vw, 0, 0);
+  }
+}
+
+/* The bank of clouds the camera goes through, closer than everything else. */
+.seam {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  transform: translate3d(0, 24vh, 0);
+  transition: transform 1120ms cubic-bezier(0.62, 0, 0.24, 1);
+}
+
+.is-lower .seam {
+  transform: translate3d(0, -100vh, 0);
+}
+
+.seam .cloud {
+  top: 0;
+  left: 26vw;
+  width: max(62vw, 560px);
+  filter: brightness(0.86);
+  animation: none;
+}
+
+.seam .cloud:nth-child(2) {
+  top: 5vh;
+  left: -18vw;
+}
+
+.seam .cloud:nth-child(3) {
+  top: 7vh;
+  left: 62vw;
+}
+
+.comet {
+  position: absolute;
+  width: clamp(170px, 22vw, 340px);
+  height: 5px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, transparent, var(--color-coral) 55%, #fffaf0);
+  opacity: 0;
+  rotate: 152deg;
+  animation: fall linear infinite;
+}
+
+.comet::after {
+  position: absolute;
+  top: 50%;
+  right: -15px;
+  width: 34px;
+  height: 34px;
+  background: #fffaf0;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  content: '';
+  translate: 0 -50%;
+}
+
+@keyframes fall {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  2% {
+    opacity: 1;
+  }
+  15% {
+    opacity: 1;
+  }
+  20%,
+  100% {
+    opacity: 0;
+    transform: translateX(140vw);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comet {
+    display: none;
+  }
+
+  .cloud {
+    animation: none;
+  }
+
+  .passing:nth-of-type(odd) {
+    left: 4vw;
+  }
+
+  .passing:nth-of-type(even) {
+    left: 58vw;
+  }
+}

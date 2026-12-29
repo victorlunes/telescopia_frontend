@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Telescopia</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#7199d0" />
+    <meta
+      name="description"
+      content="Um espaço visual para organizar ideias e aprender no seu ritmo."
+    />
+    <script>
+      // Applies the saved theme before the first paint; Appearance takes over afterwards.
+      try {
+        document.documentElement.dataset.tema =
+          localStorage.getItem('telescopia-tema') ||
+          (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro');
+      } catch {}
+    </script>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>

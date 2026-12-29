@@ -1,0 +1,259 @@
+dialog[open] {
+  --page: #fffaf0;
+  --ink: #12204f;
+  --page-link: #3560ae;
+  --muted: color-mix(in srgb, var(--ink) 70%, transparent);
+
+  color-scheme: light;
+  display: flex;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  flex-direction: column;
+  background: var(--page);
+  color: var(--ink);
+}
+
+/* Off-black and off-white: pure extremes glare during long sessions. */
+dialog[data-fundo='branco'] {
+  --page: #ffffff;
+}
+
+dialog[data-fundo='preto'] {
+  --page: #101012;
+  --ink: #dcd8d0;
+  --page-link: #a9c1e8;
+
+  color-scheme: dark;
+}
+
+dialog::backdrop {
+  background: transparent;
+}
+
+.chrome {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  transition: opacity 300ms;
+}
+
+.is-typing .chrome:not(:focus-within) {
+  opacity: 0.28;
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+}
+
+.quiet {
+  display: inline-flex;
+  min-width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 6px;
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+
+.quiet:hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--ink);
+}
+
+.quiet[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  color: var(--ink);
+}
+
+.back {
+  padding-right: 10px;
+  padding-left: 4px;
+}
+
+.formats {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  justify-content: safe center;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.format {
+  flex: none;
+}
+
+.gap {
+  width: 14px;
+  flex: none;
+}
+
+.glyph {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.glyph-N {
+  font-weight: 700;
+}
+
+.glyph-I {
+  font-family: var(--font-serifa);
+  font-size: 1.25rem;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.glyph-S {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.glyph-R {
+  text-decoration: line-through;
+}
+
+.looks {
+  position: relative;
+  display: flex;
+  flex: none;
+}
+
+.palette.papers {
+  gap: 4px;
+  padding: 6px;
+}
+
+.paper {
+  display: inline-flex;
+  height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 6px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.paper:hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.paper[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+}
+
+.sample {
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+}
+
+.sample-amarelado {
+  background: #fdeecb;
+}
+
+.sample-branco {
+  background: #ffffff;
+}
+
+.sample-preto {
+  background: #101012;
+}
+
+.palette {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  right: 0;
+  display: flex;
+  padding: 0 6px;
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  border-radius: 8px;
+  background: var(--page);
+}
+
+.sheet {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 7vh 0 30vh;
+  cursor: text;
+}
+
+.column {
+  display: block;
+  width: min(720px, 100% - 40px);
+  margin-inline: auto;
+  background: transparent;
+}
+
+.title,
+.subject {
+  outline: none;
+}
+
+.title {
+  font-family: var(--font-poster);
+  font-size: clamp(2.25rem, 5vw, 3.25rem);
+  line-height: 1.5;
+}
+
+.subject {
+  margin-bottom: 36px;
+  color: var(--muted);
+  font-family: var(--font-serifa);
+  font-size: 1.375rem;
+  font-style: italic;
+}
+
+.title::placeholder,
+.subject::placeholder {
+  color: color-mix(in srgb, var(--ink) 60%, transparent);
+}
+
+.links {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.link {
+  flex: none;
+  padding: 0 8px;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--ink) 30%, transparent);
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .bar {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .formats {
+    justify-content: flex-start;
+  }
+
+  .sheet {
+    padding-top: 3vh;
+  }
+}
