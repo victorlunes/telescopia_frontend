@@ -1,14 +1,13 @@
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { Auth, Goal } from '../shared/auth';
+import { Appearance } from '../shared/appearance';
+import { Auth, Goal, SUBJECT_OPTIONS } from '../shared/auth';
 import { CanvasDialog, CanvasForm } from '../shared/canvas-dialog';
 import { CanvasPreview } from '../shared/canvas-preview';
 import { CanvasStore } from '../shared/canvas-store';
 import { StudyCanvas, matches } from '../shared/models';
 import { Guide, GuideStep } from '../shared/guide';
-import { MotionToggle } from '../shared/motion-toggle';
-import { ThemeToggle } from '../shared/theme-toggle';
 import { SkyJourney } from './sky-journey';
 
 type Sort = 'recentes' | 'nome' | 'cartoes';
@@ -16,10 +15,11 @@ type View = 'capas' | 'lista';
 
 const PURPOSES: Record<Goal, string> = {
   prova: 'Transforme o edital em mapas: um cartão para cada tema, tudo ligado e fácil de revisar.',
-  faculdade: 'Junte a matéria de cada aula em mapas e veja como os assuntos se conectam.',
+  faculdade: 'Junte o que você estuda em mapas e veja como os assuntos se conectam.',
   carreira: 'Organize o que você aprende para o trabalho e encontre tudo quando precisar.',
   curiosidade:
     'Siga a sua curiosidade: escreva em cartões, ligue as ideias e veja aonde elas levam.',
+  outros: 'Organize o que você aprende em mapas e encontre suas ideias quando precisar.',
 };
 
 const VIEW_KEY = 'telescopia-view';
@@ -32,16 +32,7 @@ const comparators: Record<Sort, (a: StudyCanvas, b: StudyCanvas) => number> = {
 
 @Component({
   selector: 'app-library',
-  imports: [
-    CanvasDialog,
-    CanvasPreview,
-    Guide,
-    MotionToggle,
-    NgTemplateOutlet,
-    RouterLink,
-    SkyJourney,
-    ThemeToggle,
-  ],
+  imports: [CanvasDialog, CanvasPreview, Guide, NgTemplateOutlet, RouterLink, SkyJourney],
   host: {
     '(document:click)': 'menuId.set(null)',
     '(document:keydown.escape)': 'menuId.set(null)',
@@ -53,6 +44,7 @@ const comparators: Record<Sort, (a: StudyCanvas, b: StudyCanvas) => number> = {
 export class Library {
   protected readonly store = inject(CanvasStore);
   protected readonly auth = inject(Auth);
+  protected readonly appearance = inject(Appearance);
   private readonly router = inject(Router);
   private readonly dialog = viewChild.required(CanvasDialog);
   private readonly search = viewChild<ElementRef<HTMLInputElement>>('search');
@@ -65,7 +57,11 @@ export class Library {
   protected readonly view = signal<View>(this.savedView());
   protected readonly menuId = signal<string | null>(null);
   protected readonly name = computed(() => this.auth.user()?.name ?? '');
-  protected readonly subjects = computed(() => this.auth.user()?.profile?.subjects ?? []);
+  protected readonly subjects = computed(() =>
+    (this.auth.user()?.profile?.subjects ?? []).map(
+      (subject) => SUBJECT_OPTIONS.find(({ id }) => id === subject)?.label ?? subject,
+    ),
+  );
   protected readonly purpose = computed(() => {
     const goal = this.auth.user()?.profile?.goal;
     return goal

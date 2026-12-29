@@ -13,7 +13,7 @@ export type CanvasForm = Pick<StudyCanvas, 'title' | 'area' | 'color'>;
   template: `
     <dialog
       #dialog
-      class="m-auto w-[min(92vw,460px)] bg-painel p-7 text-tinta"
+      class="m-auto w-[min(92vw,460px)] rounded-[var(--raio-grande)] bg-painel p-7 text-tinta"
       aria-labelledby="dialog-title"
       (click)="closeOnBackdrop($event)"
     >

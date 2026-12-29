@@ -39,5 +39,6 @@ dialog::backdrop {
 .card {
   width: min(400px, calc(100vw - 32px));
   padding: 26px 26px 20px;
+  border-radius: var(--raio-grande);
   background: var(--painel);
 }

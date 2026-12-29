@@ -3,12 +3,31 @@ import { CanActivateFn, Router } from '@angular/router';
 import { CanvasStore } from './canvas-store';
 import { hashPassword } from './password';
 
-export type Goal = 'prova' | 'faculdade' | 'carreira' | 'curiosidade';
+export type Goal = 'prova' | 'faculdade' | 'carreira' | 'curiosidade' | 'outros';
+
+export const SUBJECT_OPTIONS = [
+  { id: 'tecnologia', label: 'Tecnologia' },
+  { id: 'ciencias_exatas', label: 'Ciências exatas' },
+  { id: 'ciencias_naturais', label: 'Ciências naturais' },
+  { id: 'saude', label: 'Saúde e bem-estar' },
+  { id: 'humanidades', label: 'Humanidades' },
+  { id: 'ciencias_sociais', label: 'Ciências sociais' },
+  { id: 'linguagens', label: 'Idiomas e linguagem' },
+  { id: 'artes', label: 'Artes e cultura' },
+  { id: 'negocios', label: 'Negócios e gestão' },
+  { id: 'educacao', label: 'Educação' },
+  { id: 'outros', label: 'Outros' },
+] as const;
+
+export type Subject = (typeof SUBJECT_OPTIONS)[number]['id'];
 
 export interface Profile {
   goal: Goal | null;
+  /** Existing accounts may contain custom subject names from older versions. */
   subjects: string[];
 }
+
+type NewProfile = Omit<Profile, 'subjects'> & { subjects: Subject[] };
 
 export interface User {
   name: string;
@@ -136,7 +155,7 @@ export class Auth {
     return true;
   }
 
-  async saveProfile(profile: Profile): Promise<true> {
+  async saveProfile(profile: NewProfile): Promise<true> {
     const email = this.session()?.email;
     if (!email) throw new Error('Nenhuma conta aberta');
     await wait();

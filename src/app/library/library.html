@@ -1,23 +1,15 @@
 <app-sky-journey #journey>
   <div sky class="contents">
     <h1 class="sr-only">Telescopia, seus canvas de estudo</h1>
-    <header class="absolute inset-x-0 top-0 flex items-center justify-between px-5 pt-5 sm:px-8">
-      <button
-        class="pill h-11 bg-creme px-5 text-sm text-noite"
-        type="button"
-        (click)="showGuide()"
-      >
-        Como usar
-      </button>
+    <header class="absolute inset-x-0 top-0 flex items-center justify-end px-5 pt-5 sm:px-8">
       <div class="flex items-center gap-1 text-sm font-semibold text-tinta-ceu">
-        <app-motion-toggle />
-        <app-theme-toggle />
         <div class="relative">
           <button
             class="pill h-12 gap-3 pl-3"
             type="button"
-            aria-label="Sua conta"
+            aria-label="Conta e opções"
             [attr.aria-expanded]="menuId() === 'conta'"
+            [attr.aria-controls]="menuId() === 'conta' ? 'account-menu' : null"
             (click)="toggleMenu($event, 'conta')"
           >
             <span class="max-w-[30vw] truncate max-sm:hidden">{{ name() }}</span>
@@ -28,8 +20,19 @@
             >
           </button>
           @if (menuId() === 'conta') {
-            <div class="menu account">
+            <div id="account-menu" class="menu account">
               <p class="truncate px-3.5 py-2 font-medium">{{ auth.user()?.email }}</p>
+              <button type="button" (click)="showGuide()">Como usar</button>
+              <button type="button" (click)="appearance.toggleTheme()">
+                {{ appearance.theme() === 'escuro' ? 'Usar tema claro' : 'Usar tema escuro' }}
+              </button>
+              <button
+                class="motion-reduce:hidden"
+                type="button"
+                (click)="appearance.toggleMotion()"
+              >
+                {{ appearance.paused() ? 'Retomar animações' : 'Pausar animações' }}
+              </button>
               <button type="button" (click)="signOut()">Sair</button>
             </div>
           }
@@ -299,7 +302,7 @@
       }
       <li class="min-h-48">
         <button
-          class="group grid size-full min-h-48 content-center justify-items-center gap-3 border-2 border-dashed border-tinta/50 p-6 transition-colors hover:border-tinta hover:bg-realce"
+          class="group grid size-full min-h-48 content-center justify-items-center gap-3 rounded-[var(--raio-grande)] border-2 border-dashed border-tinta/50 p-6 transition-colors hover:border-tinta hover:bg-realce"
           type="button"
           (click)="openDialog()"
         >

@@ -40,7 +40,12 @@
   min-width: 0;
   flex-direction: column;
   justify-content: space-between;
+  border-radius: var(--raio-grande);
   transition: transform 260ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.tile app-canvas-preview {
+  border-radius: var(--raio-medio);
 }
 
 .tile:hover {
@@ -63,6 +68,7 @@
 }
 
 .tile-link:focus-visible::after {
+  border-radius: var(--raio-grande);
   outline: 3px solid var(--tinta);
   outline-offset: 3px;
 }
@@ -96,6 +102,7 @@
   display: grid;
   width: 12rem;
   padding: 0.4rem;
+  border-radius: var(--raio-medio);
   background: var(--painel);
   color: var(--tinta);
   box-shadow: 0 12px 32px var(--sombra);
@@ -116,6 +123,7 @@
 .menu button {
   min-height: 2.75rem;
   padding: 0 0.9rem;
+  border-radius: var(--raio-pequeno);
   font-size: 0.9375rem;
   font-weight: 500;
   text-align: left;

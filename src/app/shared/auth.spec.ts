@@ -30,7 +30,7 @@ describe('Auth', () => {
   async function createAccount(email = EMAIL) {
     await finish(auth().signUp('Ana', email, PASSWORD));
     await finish(auth().confirmCode('000000'));
-    await finish(auth().saveProfile({ goal: 'carreira', subjects: ['Java'] }));
+    await finish(auth().saveProfile({ goal: 'carreira', subjects: ['tecnologia'] }));
   }
 
   it('creates an account, never storing the password, and signs in with it', async () => {
@@ -40,7 +40,7 @@ describe('Auth', () => {
     expect(await finish(auth().confirmCode('000000'))).toBe(true);
     expect(auth().user()).toEqual({ name: 'Ana', email: EMAIL, profile: null });
     expect(auth().ready()).toBe(false);
-    await finish(auth().saveProfile({ goal: null, subjects: ['Java'] }));
+    await finish(auth().saveProfile({ goal: null, subjects: ['tecnologia', 'outros'] }));
     expect(auth().ready()).toBe(true);
     expect(localStorage.getItem('telescopia-contas')).toContain(EMAIL);
     expect(localStorage.getItem('telescopia-contas')).not.toContain(PASSWORD);
@@ -51,7 +51,7 @@ describe('Auth', () => {
     expect(await finish(auth().signIn(EMAIL, PASSWORD, true))).toBe('ok');
     expect(auth().user()?.profile).toEqual({
       goal: null,
-      subjects: ['Java'],
+      subjects: ['tecnologia', 'outros'],
     });
   });
 

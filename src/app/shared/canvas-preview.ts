@@ -52,7 +52,12 @@ const FILLS: Record<NoteColor, [fill: string, ink: string]> = {
             [style.--dx]="card.dx"
             [style.--dy]="card.dy"
           >
-            <rect [attr.width]="width" [attr.height]="card.height" rx="8" [attr.fill]="card.fill" />
+            <rect
+              [attr.width]="width"
+              [attr.height]="card.height"
+              rx="14"
+              [attr.fill]="card.fill"
+            />
             <text x="20" y="58" [attr.fill]="card.ink">{{ card.title }}</text>
             @for (row of card.rows; track $index) {
               <rect

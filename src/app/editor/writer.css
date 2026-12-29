@@ -58,7 +58,7 @@ dialog::backdrop {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  border-radius: 6px;
+  border-radius: var(--raio-pequeno);
   transition:
     background-color 120ms,
     color 120ms;
@@ -141,7 +141,7 @@ dialog::backdrop {
   align-items: center;
   gap: 8px;
   padding: 0 12px;
-  border-radius: 6px;
+  border-radius: var(--raio-pequeno);
   color: var(--ink);
   white-space: nowrap;
 }
@@ -181,7 +181,7 @@ dialog::backdrop {
   display: flex;
   padding: 0 6px;
   border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
-  border-radius: 8px;
+  border-radius: var(--raio-medio);
   background: var(--page);
 }
 

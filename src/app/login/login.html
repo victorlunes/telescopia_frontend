@@ -217,36 +217,18 @@
               <h2 id="login-heading" class="heading" tabindex="-1">O que você quer estudar?</h2>
               <p class="lead">Escolha quantos quiser. Eles viram atalhos para criar seus canvas.</p>
               <fieldset class="chips" aria-labelledby="login-heading">
-                @for (subject of subjectOptions(); track subject) {
+                @for (subject of subjectOptions; track subject.id) {
                   <label class="option chip">
                     <input
                       class="sr-only"
                       type="checkbox"
-                      [checked]="subjects().includes(subject)"
-                      (change)="toggleSubject(subject)"
+                      [checked]="subjects().includes(subject.id)"
+                      (change)="toggleSubject(subject.id)"
                     />
-                    {{ subject }}
+                    {{ subject.label }}
                   </label>
                 }
               </fieldset>
-              <div class="flex items-end gap-2">
-                <app-text-field
-                  class="flex-1"
-                  fieldId="outro"
-                  label="Outro assunto"
-                  [maxlength]="24"
-                  [value]="otherSubject()"
-                  (valueChange)="otherSubject.set($event)"
-                  (keydown.enter)="addSubject($event)"
-                />
-                <button
-                  class="pill h-11 border-2 border-tinta px-4"
-                  type="button"
-                  (click)="addSubject()"
-                >
-                  Adicionar
-                </button>
-              </div>
             </div>
           }
           @case ('tema') {

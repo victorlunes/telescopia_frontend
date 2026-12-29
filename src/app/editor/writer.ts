@@ -13,11 +13,14 @@ import {
   viewChild,
 } from '@angular/core';
 import { Editor as TextEditor, JSONContent } from '@tiptap/core';
+import { TableKit } from '@tiptap/extension-table';
 import { Placeholder } from '@tiptap/extensions';
+import { Fragment, ResolvedPos, Slice } from '@tiptap/pm/model';
 import StarterKit from '@tiptap/starter-kit';
 import { Appearance, PAPERS, Paper } from '../shared/appearance';
 import { CanvasStore } from '../shared/canvas-store';
 import { StudyCanvas, StudyNote, countWords } from '../shared/models';
+import { markdownSlice } from './markdown-paste';
 
 interface Format {
   label: string;
@@ -122,6 +125,16 @@ function toDocument(note: StudyNote): string | JSONContent {
   };
 }
 
+function pastedText(text: string, context: ResolvedPos): Slice {
+  const { schema } = context.doc.type;
+  const paragraphs = text
+    .split(/\r\n?|\n/)
+    .map((line) =>
+      schema.nodes['paragraph'].create(null, line ? schema.text(line, context.marks()) : undefined),
+    );
+  return Slice.maxOpen(Fragment.fromArray(paragraphs));
+}
+
 /** The inside of a card: a quiet full-screen page where the text is all that matters. */
 @Component({
   selector: 'app-writer',
@@ -170,18 +183,33 @@ export class Writer {
         element: this.page().nativeElement,
         extensions: [
           StarterKit.configure({
-            heading: { levels: [2, 3] },
+            heading: { levels: [1, 2, 3, 4, 5, 6] },
             codeBlock: { enableTabIndentation: true, tabSize: 4 },
           }),
+          TableKit.configure({ table: { renderWrapper: true } }),
           Placeholder.configure({ placeholder: 'Comece a escrever…' }),
         ],
         content: toDocument(this.note()),
+        parseOptions: { preserveWhitespace: 'full' },
         editorProps: {
           attributes: {
             class: 'writing',
             role: 'textbox',
             'aria-multiline': 'true',
             'aria-label': 'Conteúdo do cartão',
+          },
+          clipboardTextParser: (text, context) => pastedText(text, context),
+          handlePaste: (view, event) => {
+            const { $from, $to } = view.state.selection;
+            if ($from.parent.type.spec.code || $to.parent.type.spec.code) return false;
+            const html = event.clipboardData?.getData('text/html') ?? '';
+            if (/<(?:pre|strong|em|a|ul|ol|blockquote|table|h[1-6])(?:\s|>)/i.test(html))
+              return false;
+            const text = event.clipboardData?.getData('text/plain');
+            const slice = text && markdownSlice(text, $from);
+            if (!slice) return false;
+            view.dispatch(view.state.tr.replaceSelection(slice).scrollIntoView());
+            return true;
           },
         },
         onUpdate: () => {
@@ -205,7 +233,10 @@ export class Writer {
       if (!editor || id === this.loadedId) return;
       untracked(() => {
         this.loadedId = id;
-        editor.commands.setContent(toDocument(this.note()), { emitUpdate: false });
+        editor.commands.setContent(toDocument(this.note()), {
+          emitUpdate: false,
+          parseOptions: { preserveWhitespace: 'full' },
+        });
         this.placeCursor('start');
       });
     });
@@ -268,10 +299,7 @@ export class Writer {
       this.commitTimer = undefined;
       this.store.updateNote(this.canvas().id, this.loadedId, {
         content: editor.getHTML(),
-        body: editor
-          .getText({ blockSeparator: '\n' })
-          .replace(/\n{2,}/g, '\n')
-          .trim(),
+        body: editor.getText({ blockSeparator: '\n' }),
       });
     }
     if (now) this.store.flush();

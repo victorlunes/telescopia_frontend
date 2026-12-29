@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { Appearance, Theme } from '../shared/appearance';
-import { Auth, Goal, TEST_CODE } from '../shared/auth';
+import { Auth, Goal, SUBJECT_OPTIONS, Subject, TEST_CODE } from '../shared/auth';
 import { emailProblem } from '../shared/email';
 import { Mascot } from '../shared/mascot';
 import { MotionToggle } from '../shared/motion-toggle';
@@ -77,28 +77,18 @@ export class Login {
   protected readonly testCode = TEST_CODE;
   protected readonly cells = Array.from({ length: CODE_LENGTH }, (_, index) => index);
   protected readonly goals: { id: Goal; label: string }[] = [
-    { id: 'prova', label: 'Passar em uma prova ou concurso' },
-    { id: 'faculdade', label: 'Ir bem na escola ou na faculdade' },
-    { id: 'carreira', label: 'Crescer na carreira' },
-    { id: 'curiosidade', label: 'Aprender por gosto' },
+    { id: 'prova', label: 'Preparar provas e seleções' },
+    { id: 'faculdade', label: 'Apoiar meus estudos' },
+    { id: 'carreira', label: 'Desenvolver minha carreira' },
+    { id: 'curiosidade', label: 'Aprender por interesse' },
+    { id: 'outros', label: 'Outro objetivo' },
   ];
   protected readonly themes: { id: Theme | null; label: string }[] = [
     { id: 'claro', label: 'Claro' },
     { id: 'escuro', label: 'Escuro' },
     { id: null, label: 'Igual ao sistema' },
   ];
-  protected readonly subjectOptions = signal([
-    'Programação',
-    'Java',
-    'Banco de dados',
-    'Inglês',
-    'Matemática',
-    'Ciências',
-    'Direito',
-    'Saúde',
-    'Design',
-    'Negócios',
-  ]);
+  protected readonly subjectOptions = SUBJECT_OPTIONS;
 
   protected readonly step = signal<Step>('entrar');
   protected readonly phase = signal<Phase>('pronto');
@@ -108,8 +98,7 @@ export class Login {
   protected readonly remember = signal(true);
   protected readonly code = signal('');
   protected readonly goal = signal<Goal | null>(null);
-  protected readonly subjects = signal<string[]>([]);
-  protected readonly otherSubject = signal('');
+  protected readonly subjects = signal<Subject[]>([]);
 
   protected readonly errors = signal<Partial<Record<Field, string>>>({});
   protected readonly notice = signal('');
@@ -185,7 +174,6 @@ export class Login {
         else this.reject({ geral: 'Escolha uma opção ou pule esta pergunta' });
         return;
       case 'assuntos':
-        this.addSubject();
         if (this.subjects().length) this.goTo('tema');
         else this.reject({ geral: 'Escolha um assunto ou pule esta pergunta' });
         return;
@@ -202,26 +190,13 @@ export class Login {
     if (code.length === CODE_LENGTH && this.phase() === 'pronto') void this.confirmCode();
   }
 
-  protected toggleSubject(subject: string): void {
+  protected toggleSubject(subject: Subject): void {
     this.clearMessages();
     this.subjects.update((subjects) =>
       subjects.includes(subject)
         ? subjects.filter((item) => item !== subject)
         : [...subjects, subject],
     );
-  }
-
-  protected addSubject(event?: Event): void {
-    event?.preventDefault();
-    const typed = this.otherSubject().trim();
-    if (!typed) return;
-    const known = this.subjectOptions().find(
-      (option) => option.toLocaleLowerCase('pt-BR') === typed.toLocaleLowerCase('pt-BR'),
-    );
-    const subject = known ?? typed;
-    if (!known) this.subjectOptions.update((options) => [...options, subject]);
-    if (!this.subjects().includes(subject)) this.toggleSubject(subject);
-    this.otherSubject.set('');
   }
 
   protected async resend(): Promise<void> {
